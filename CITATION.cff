@@ -1,0 +1,260 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds, Sycophancy Phase Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games"
+version: "1.0.0"
+date-released: "2026-12-11"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
+license: MIT
+doi: "10.5281/zenodo.25069275"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25069275"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.25069274"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+repository-code: "https://github.com/kpcpark/fault-tolerant-oversight"
+url: "https://doi.org/10.5281/zenodo.25069274"
+keywords:
+  - scalable oversight
+  - AI debate
+  - prover-verifier games
+  - algorithmic game theory
+  - minimax duality
+  - sycophancy
+  - Braess paradox
+  - query complexity
+  - formal verification
+  - Lean 4
+  - Mathlib4
+references:
+  - type: conference-paper
+    title: "Scalable AI Safety via Doubly-Efficient Debate"
+    authors:
+      - family-names: "Brown-Cohen"
+        given-names: "Jonah"
+      - family-names: "Irving"
+        given-names: "Geoffrey"
+      - family-names: "Piliouras"
+        given-names: "Georgios"
+    collection-title: "Proceedings of the 41st International Conference on Machine Learning (ICML 2024)"
+    year: 2024
+    doi: "10.48550/arXiv.2311.14125"
+    identifiers:
+      - type: other
+        value: "arXiv:2311.14125v1"
+    url: "https://arxiv.org/abs/2311.14125"
+  - type: article
+    title: "Debate is efficient with your time"
+    authors:
+      - family-names: "Brown-Cohen"
+        given-names: "Jonah"
+      - family-names: "Irving"
+        given-names: "Geoffrey"
+      - family-names: "Marshall"
+        given-names: "Simon C."
+      - family-names: "Newman"
+        given-names: "Ilan"
+      - family-names: "Piliouras"
+        given-names: "Georgios"
+      - family-names: "Szegedy"
+        given-names: "Mario"
+    year: 2026
+    doi: "10.48550/arXiv.2602.08630"
+    identifiers:
+      - type: other
+        value: "arXiv:2602.08630v1"
+    url: "https://arxiv.org/abs/2602.08630"
+  - type: article
+    title: "How to Have a Sensitive Debate: An Instance-Optimal Protocol for AI Debate"
+    authors:
+      - family-names: "Li"
+        given-names: "Jiawei"
+      - family-names: "Xun"
+        given-names: "Zhiyang"
+      - family-names: "Chen"
+        given-names: "Lijie"
+      - family-names: "Brown-Cohen"
+        given-names: "Jonah"
+    year: 2026
+    doi: "10.48550/arXiv.2610.02557"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.02557v1"
+    url: "https://arxiv.org/abs/2610.02557"
+  - type: article
+    title: "AI safety via debate"
+    authors:
+      - family-names: "Irving"
+        given-names: "Geoffrey"
+      - family-names: "Christiano"
+        given-names: "Paul"
+      - family-names: "Amodei"
+        given-names: "Dario"
+    year: 2018
+    doi: "10.48550/arXiv.1805.00899"
+    identifiers:
+      - type: other
+        value: "arXiv:1805.00899v2"
+    url: "https://arxiv.org/abs/1805.00899"
+  - type: conference-paper
+    title: "How to Avoid Debate: Scalable AI Safety via Doubly-Efficient Interactive Proofs"
+    authors:
+      - family-names: "Chen"
+        given-names: "Liyan"
+      - family-names: "Kalai"
+        given-names: "Yael Tauman"
+      - family-names: "Xi"
+        given-names: "Zoe"
+    collection-title: "Proceedings of the International Conference on Machine Learning (ICML 2026)"
+    year: 2026
+    doi: "10.48550/arXiv.2607.03561"
+    identifiers:
+      - type: other
+        value: "arXiv:2607.03561v1"
+    url: "https://arxiv.org/abs/2607.03561"
+  - type: article
+    title: "Efficient Scalable Oversight via Rewinding"
+    authors:
+      - family-names: "Guan"
+        given-names: "Ziyi"
+      - family-names: "Kalai"
+        given-names: "Yael Tauman"
+      - family-names: "Rothblum"
+        given-names: "Ron"
+      - family-names: "Xi"
+        given-names: "Zoe"
+    year: 2026
+    doi: "10.48550/arXiv.2610.40535"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.40535v3"
+    url: "https://arxiv.org/abs/2610.40535"
+  - type: conference-paper
+    title: "Neural Interactive Proofs"
+    authors:
+      - family-names: "Hammond"
+        given-names: "Lewis"
+      - family-names: "Adam-Day"
+        given-names: "Sam"
+    collection-title: "International Conference on Learning Representations (ICLR 2025)"
+    year: 2025
+    doi: "10.48550/arXiv.2412.08897"
+    identifiers:
+      - type: other
+        value: "arXiv:2412.08897v2"
+    url: "https://arxiv.org/abs/2412.08897"
+  - type: article
+    title: "Prover-Verifier Games improve legibility of LLM outputs"
+    authors:
+      - family-names: "Kirchner"
+        given-names: "Jan Hendrik"
+      - family-names: "Chen"
+        given-names: "Yining"
+      - family-names: "Edwards"
+        given-names: "Harri"
+      - family-names: "Leike"
+        given-names: "Jan"
+      - family-names: "McAleese"
+        given-names: "Nat"
+      - family-names: "Burda"
+        given-names: "Yuri"
+    year: 2024
+    doi: "10.48550/arXiv.2407.13692"
+    identifiers:
+      - type: other
+        value: "arXiv:2407.13692v2"
+    url: "https://arxiv.org/abs/2407.13692"
+  - type: article
+    title: "Debates and Decisions: On a Rationale of Argumentation Rules"
+    authors:
+      - family-names: "Glazer"
+        given-names: "Jacob"
+      - family-names: "Rubinstein"
+        given-names: "Ariel"
+    journal: "Games and Economic Behavior"
+    volume: 36
+    issue: 2
+    start: 158
+    end: 173
+    year: 2001
+    doi: "10.1006/game.2000.0824"
+  - type: article
+    title: "On Optimal Rules of Persuasion"
+    authors:
+      - family-names: "Glazer"
+        given-names: "Jacob"
+      - family-names: "Rubinstein"
+        given-names: "Ariel"
+    journal: "Econometrica"
+    volume: 72
+    issue: 6
+    start: 1715
+    end: 1736
+    year: 2004
+    doi: "10.1111/j.1468-0262.2004.00551.x"
+  - type: article
+    title: "Minimizing the sum of the k largest functions in linear time"
+    authors:
+      - family-names: "Ogryczak"
+        given-names: "Włodzimierz"
+      - family-names: "Tamir"
+        given-names: "Arie"
+    journal: "Information Processing Letters"
+    volume: 85
+    issue: 3
+    start: 117
+    end: 122
+    year: 2003
+    doi: "10.1016/S0020-0190(02)00370-8"
+  - type: conference-paper
+    title: "Properties and Applications of Boolean Function Composition"
+    authors:
+      - family-names: "Tal"
+        given-names: "Avishay"
+    collection-title: "Proceedings of the 4th Conference on Innovations in Theoretical Computer Science (ITCS '13)"
+    start: 441
+    end: 454
+    year: 2013
+    doi: "10.1145/2422436.2422485"
+  - type: article
+    title: "An n^{5/2} Algorithm for Maximum Matchings in Bipartite Graphs"
+    authors:
+      - family-names: "Hopcroft"
+        given-names: "John E."
+      - family-names: "Karp"
+        given-names: "Richard M."
+    journal: "SIAM Journal on Computing"
+    volume: 2
+    issue: 4
+    start: 225
+    end: 231
+    year: 1973
+    doi: "10.1137/0202019"
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    collection-title: "Automated Deduction – CADE 28"
+    start: 625
+    end: 635
+    year: 2021
+    doi: "10.1007/978-3-030-79876-5_37"
+  - type: conference-paper
+    title: "The Lean Mathematical Library"
+    authors:
+      - name: "The mathlib Community"
+    collection-title: "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)"
+    start: 367
+    end: 381
+    year: 2020
+    doi: "10.1145/3372885.3373824"

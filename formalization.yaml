@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "fault-tolerant-oversight"
+  description: "Standalone original theory and Lean 4.36.0 + Mathlib4 formalization of Fault-Tolerant Scalable Oversight (FT-OVERSIGHT), conservatively extending Doubly-Efficient Debate (arXiv:2311.14125v1), Debate Query Complexity (arXiv:2602.08630v1), and Sensitive Debate (arXiv:2610.02557v1) with three parameters (q, k, gamma) under persistent blind spots |S| <= k and gold escalation rate gamma: exact 1-query Debate minimax max(gamma, 1 - (1 - gamma) * 2k / d), generalized Ky-Fan/Trimmed-Sum fbs_k Farkas duality, and Theta(n) Hub VoSA/VoD & adaptive PVG q/m separation; judge-aware 4-region EOM sycophancy phase diagram with universal Braess accuracy-honesty paradox, discontinuous truthfulness snap-back at q >= 2k + 1, k >= 2 Anti-Bang-Bang reversal, and exact k = 2 3-subregime rational Nash equilibrium; finite-population Hypergeometric Condorcet law, universal adaptive breadth optimality, and 2-round fixed-concat4Bits deterministic FT-DQC with matching q >= 2k + 1 lower bound; and O(Mn) lifted LP linearization vs fixed-k = 1 monotone 2-CNF vertex-cover/König complexity dichotomy."
+  authors: ["Yoon-Jong Lee"]
+  responsible_maintainers: ["Yoon-Jong Lee"]
+  license: "MIT"
+sources:
+  - title: "Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds, Sycophancy Phase Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games"
+    authors: ["Yoon-Jong Lee"]
+    id: "doi:10.5281/zenodo.25069275"
+    type: "original-proof"
+    relationship: "formalizes"
+    note: "Standalone original manuscript (paper/Main.tex) and Lean 4.36.0 + Mathlib4 formalization; archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25069275; Concept DOI: 10.5281/zenodo.25069274; GitHub tag v1.0.0 at https://github.com/kpcpark/fault-tolerant-oversight/releases/tag/v1.0.0). All headline theorem specifications are isolated in proof-free FaultTolerantOversight/Statement.lean (645 lines, 10 explicit Mathlib-only imports) and proved verbatim in FaultTolerantOversight/Master.lean."
+    license: "MIT"
+  - title: "Scalable AI Safety via Doubly-Efficient Debate"
+    authors: ["Jonah Brown-Cohen", "Geoffrey Irving", "Georgios Piliouras"]
+    id: "arXiv:2311.14125v1"
+    type: "conference-paper"
+    location: "ICML 2024, Sections 4.2, 5-6, and Section 8 open problem ('errors on an arbitrary subset of limited size')"
+    relationship: "background"
+    note: "Canonical Anchor A1 introducing doubly-efficient debate over deterministic and i.i.d. stochastic oracles and posing the Section 8 open problem on bounded-subset oracle errors resolved here via persistent blind spots |S| <= k, gold escalation gamma, and explicit separation of judge-unaware vs judge-aware regimes."
+    author_endorsement: "not-contacted"
+  - title: "Debate is efficient with your time"
+    authors: ["Jonah Brown-Cohen", "Geoffrey Irving", "Simon C. Marshall", "Ilan Newman", "Georgios Piliouras", "Mario Szegedy"]
+    id: "arXiv:2602.08630v1"
+    type: "preprint"
+    location: "Sections 2-6 (Definition 1, Theorems 6, 9, 13-14, and Section 6 human-value oracle budget open problem)"
+    relationship: "background"
+    note: "Canonical Anchor A2 introducing noiseless Debate Query Complexity (DQC). Main Theorem 3(b) generalizes A2 Theorem 6 to a 2-round fixed-concat4Bits deterministic FT-DQC protocol for (2k + 1)-robust fan-in-2 circuits and proves a matching q >= 2k + 1 lower bound restoring deterministic-vs-randomized separation for k >= 1."
+    author_endorsement: "not-contacted"
+  - title: "How to Have a Sensitive Debate: An Instance-Optimal Protocol for AI Debate"
+    authors: ["Jiawei Li", "Zhiyang Xun", "Lijie Chen", "Jonah Brown-Cohen"]
+    id: "arXiv:2610.02557v1"
+    type: "preprint"
+    location: "Sections 3-6 (Definitions 3.3-3.4, Theorems 4.2, 5.1, 5.3, and Section 6 perfect-oracle open problem)"
+    relationship: "other"
+    note: "Canonical Anchor A3 analyzing fractional block sensitivity fbs_x(f) under a perfect (k = 0) oracle. FoundationSpec recovers 1 / fbs_z(f) verbatim at k = 0, while Main Theorems 1 and 4 establish generalized fbs_k Farkas duality, Theta(n) Hub VoSA/VoD separations, O(Mn) lifted LP equivalence, and monotone 2-CNF complexity jumps for k >= 1."
+    author_endorsement: "not-contacted"
+classification:
+  arxiv: ["cs.CC", "cs.GT", "cs.AI"]
+  msc2020: ["68Q15", "68Q17", "91A05", "91A27", "90C05"]
+status:
+  scope: "Complete proof of all six headline specifications and master conjunction in FaultTolerantOversight/Statement.lean (pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 11 acyclic declaration modules + thin root barrel, 0 sorry, 0 custom axioms, verified by scripts/check_axioms.lean, scripts/specification_checks.lean, and sequential lake env leanchecker -v)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "FaultTolerantOversight.foundationSpec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.FoundationSpec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "FaultTolerantOversight.mainTheorem1Spec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.MainTheorem1Spec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "FaultTolerantOversight.mainTheorem2Spec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.MainTheorem2Spec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "FaultTolerantOversight.mainTheorem3Spec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.MainTheorem3Spec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "FaultTolerantOversight.mainTheorem4Spec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.MainTheorem4Spec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "FaultTolerantOversight.nonVacuitySpec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.NonVacuitySpec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "FaultTolerantOversight.faultTolerantOversightMasterSpec"
+      file: "FaultTolerantOversight/Master.lean"
+      specification: "FaultTolerantOversight.FaultTolerantOversightMasterSpec (FaultTolerantOversight/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      framework: "Google Antigravity"
+      tool_setup: "Human-directed proof exploration, Lean 4.36.0 formalization, pure-stdlib exact Python verification, and manuscript drafting under human soundness and specification control."
+  notes: "The human author directed problem selection, canonical-anchor fidelity auditing of FaultTolerantOversight/Statement.lean against arXiv:2311.14125v1, arXiv:2602.08630v1, and arXiv:2610.02557v1, prior-art attribution, and explicit preservation of Lean-vs-prose and open-problem boundaries."
+fidelity:
+  divergences: "FaultTolerantOversight/Statement.lean conservatively extends A1/A2/A3 and recovers 1 / fbs_z(f) verbatim at k = 0 (FoundationSpec). Explicit Lean-vs-prose and scope boundaries documented in REVIEW_GUIDE.md: (1) MainTheorem2Spec fixes the judge-aware verifier to Expert-Override Majority (EOM, q_eff = min(q, |D|), symmetric tie 1/2) on symmetric distance-d independent-coordinate instances (|S| = k) rather than arbitrary Stackelberg verifier commitments, and DebateProtocol models post-transcript adaptive oracle trees without mid-debate verifier-to-prover challenges or oracle-to-prover feedback (while Main Theorems 1a, 1b, 3b impossibility/minimax/lower bounds hold over arbitrary rounds R and message types Msg and 3b fixes raw bitstring concatenation concat4Bits); (2) Lean's ftdqcVerifier forfeits early on false gate challenges (<= 19 <= 35 bits on Maj_7), whereas verify/verify_fault_tolerant_oversight.py also simulates a fall-through concat4Bits BitQueryTree attaining the exact 35-bit upper bound; (3) MainTheorem4Spec (4b) proves exact combinatorial equivalences with not-HasVertexCover, G disjoint-union K_2 padding, and bipartite König tau = nu in the kernel, while coNP-completeness and P tractability follow externally via Karp (1972) and Hopcroft-Karp (1973); (4) preliminary exploratory LP/symbolic helpers were used solely as heuristic candidate search prior to exact verification and are not shipped as proof evidence."
+review:
+  status: "self-assessed"
+  reviewers: ["Yoon-Jong Lee"]
+  notes: "Self-assessed human specification review against A1/A2/A3 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/2/3 axiom and isolation checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean), sequential lake env leanchecker -v replay across all 11 declaration modules, and pure-stdlib exact Fraction verification (verify/test_verify.py). Not externally peer-reviewed."
+alignment:
+  namespace: "FaultTolerantOversight"
+  statement_file: "FaultTolerantOversight/Statement.lean"
+  master_file: "FaultTolerantOversight/Master.lean"
+  statements:
+    - source: "Classical & canonical-anchor baselines (k = 0 recovery of 1 / fbs_z(f) matching A3 Def. 3.3-3.4; bipartite König duality tau = nu)"
+      lean: "FaultTolerantOversight.FoundationSpec / FaultTolerantOversight.foundationSpec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"
+    - source: "Main Theorem 1: Coupling impossibility (d <= 2k), feasibility dichotomy & uniform floor, 1-query Debate minimax, PVG fbs_k Farkas duality, Hub VoSA/VoD & adaptive PVG q/m lower bound"
+      lean: "FaultTolerantOversight.MainTheorem1Spec / FaultTolerantOversight.mainTheorem1Spec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"
+    - source: "Main Theorem 2: Judge-aware dominance & two-sided Sym(S) reductions, 4-region EOM phase diagram (Braess & snap-back), q = 1 floor L_ext & k = 1 saddle, k >= 2 Anti-Bang-Bang & exact k = 2 3-subregime rational Nash"
+      lean: "FaultTolerantOversight.MainTheorem2Spec / FaultTolerantOversight.mainTheorem2Spec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"
+    - source: "Main Theorem 3: Allocation law, Hypergeometric Condorcet identities, universal adaptive breadth optimality, 2-round fixed-concat4Bits deterministic FT-DQC & matching q >= 2k + 1 lower bound"
+      lean: "FaultTolerantOversight.MainTheorem3Spec / FaultTolerantOversight.mainTheorem3Spec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"
+    - source: "Main Theorem 4: Variational Ky-Fan/Trimmed-Sum identities, O(Mn) lifted LP equivalence & monotone 2-CNF graph vertex-cover / König combinatorial dichotomy"
+      lean: "FaultTolerantOversight.MainTheorem4Spec / FaultTolerantOversight.mainTheorem4Spec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"
+    - source: "Concrete kernel-verified non-vacuity witnesses NV1-NV5 across all four main theorems"
+      lean: "FaultTolerantOversight.NonVacuitySpec / FaultTolerantOversight.nonVacuitySpec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"
+    - source: "Master conjunction of all six verified FT-OVERSIGHT specifications"
+      lean: "FaultTolerantOversight.FaultTolerantOversightMasterSpec / FaultTolerantOversight.faultTolerantOversightMasterSpec"
+      module: "FaultTolerantOversight/Master.lean"
+      status: "proved"

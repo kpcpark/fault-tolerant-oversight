@@ -1,0 +1,1162 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.2em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds, Sycophancy Phase Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Bcal}{\mathcal{B}}
+\newcommand{\Dcal}{\mathcal{D}}
+\newcommand{\Scal}{\mathcal{S}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\id}[1]{\textup{\texttt{#1}}}
+\newcommand{\fbs}{\operatorname{fbs}}
+\newcommand{\Trim}{\operatorname{Trim}}
+\newcommand{\VoSA}{\operatorname{VoSA}}
+\newcommand{\VoD}{\operatorname{VoD}}
+\newcommand{\errb}{\operatorname{err}_{\mathrm{breadth}}}
+\newcommand{\EOM}{\textup{EOM}}
+\newcommand{\PVG}{\textup{PVG}}
+\newcommand{\Deb}{\textup{Deb}}
+\newcommand{\FTDQC}{\textup{FT-DQC}}
+\newcommand{\DQC}{\textup{DQC}}
+\newcommand{\clog}{\operatorname{clog}_2}
+
+\title{Fault-Tolerant Scalable Oversight:\\
+Exact Minimax Thresholds, Sycophancy Phase Transitions,\\
+and Complexity Boundaries in Prover--Verifier and Debate Games}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Archival Zenodo deposit: Concept DOI \url{https://doi.org/10.5281/zenodo.25069274} (v1.0.0: \url{https://doi.org/10.5281/zenodo.25069275}). Standalone Lean~4.36.0 + Mathlib4 formalization, proof-free specification \texttt{FaultTolerantOversight/Statement.lean} (645 lines), line-by-line review guide \texttt{REVIEW\_GUIDE.md}, structured metadata \texttt{formalization.yaml}, and pure-stdlib exact Python verification suite at \url{https://github.com/kpcpark/fault-tolerant-oversight}.} \\
+  \small Independent Researcher
+}
+
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We introduce \emph{Fault-Tolerant Scalable Oversight}, a $(q, k, \gamma)$ model of Prover--Verifier Games and AI Debate (Brown-Cohen et al., ICML~2024, arXiv:2311.14125v1; 2026, arXiv:2602.08630v1; Li et al., 2026, arXiv:2610.02557v1) in which a base judge has $\le k$ persistent blind spots immune to re-querying while each query escalates with probability $\gamma \in [0, 1]$ to a gold oracle. First, in the judge-unaware regime, we prove coupling impossibility for separation $d \le 2k$ ($\gamma = 0$), exact $1$-query Debate minimax $\max(\gamma, 1 - (1-\gamma)2k/d)$, $1$-query PVG generalized fractional block sensitivity ($\mathrm{fbs}_k$) Farkas duality, and $\Theta(n)$ Hub separations alongside an adaptive $q$-query PVG bound $\le \min(1, q/m)$. Second, in the judge-aware regime under fixed Expert-Override Majority, dominance and $\mathrm{Sym}(S)$ symmetry reduce the game to $(k+1)\times(k+1)$ with four phases: a universal Braess accuracy--honesty paradox ($1 \le q \le 2k, \gamma \in (0, 1)$), discontinuous truthfulness snap-back ($q \ge 2k+1$), $k \ge 2$ Anti-Bang-Bang reversal, and a three-subregime closed-form equilibrium for $k = 2$. Third, we prove Hypergeometric Condorcet identities, universal adaptive breadth optimality, and a $2$-round deterministic circuit debate protocol using $\le 2k+1$ queries (matching lower bound) and $O(\log s + k\log n)$ transcript bits. Fourth, we prove an $O(Mn)$ lifted LP for explicit blocks versus monotone $2$-CNF vertex-cover and bipartite K\"onig equivalences ($\mathsf{coNP}$-complete at fixed $k = 1$ vs.\ $\mathsf{P}$ on bipartite graphs). All combinatorial, game-theoretic, and circuit theorems are formally verified in Lean~4.36.0 + Mathlib4 (11 modules, 10,929 lines, 251 kernel theorems, zero \texttt{sorry}, standard axioms).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Scalable oversight asks how a weak judge can reliably verify complex claims produced by stronger, potentially adversarial AI systems. Recent theoretical foundations---spanning doubly-efficient AI debate~\cite{brown2024}, debate query complexity~\cite{brown2026}, and instance-optimal sensitive debate~\cite{li2026}---demonstrate that adversarial cross-examination dramatically reduces verification effort when the human or reward-model judge acts as either a \emph{perfect} ($0$-error) oracle or an \emph{i.i.d.\ unbiased stochastic} oracle whose errors average out upon repeated querying. In realistic oversight pipelines, however, human evaluators and reward models exhibit \emph{persistent blind spots}: systematic misconceptions, sycophantic triggers, or subtle logical errors on a bounded subset $S \subseteq [n]$ of sub-claims ($|S| \le k$) on which re-querying returns the same corrupted answer deterministically. Brown-Cohen, Irving, and Piliouras~\cite[Section~8, p.~10]{brown2024} explicitly highlighted this boundary as an open problem (\emph{``where the oracle may make errors on an arbitrary subset of limited size''}), while~\cite[Section~6]{brown2026} and~\cite[Section~6]{li2026} posed relaxing the perfect-oracle assumption and modeling costly human-value oracle budgets.
+
+In this work, we formulate \emph{Fault-Tolerant Scalable Oversight} (\textup{FT-OVERSIGHT}) as a conservative three-parameter extension $(q, k, \gamma)$ of~\cite{brown2024,brown2026,li2026}: the verifier has an oracle query budget $q \ge 1$, an adversary chooses a persistent blind-spot set $S \subseteq [n]$ of size $|S| \le k$ that deterministically flips base-judge responses on $S$, and each verifier query independently escalates with probability $\gamma \in [0, 1]$ to a ground-truth gold oracle (with the verifier observing whether escalation occurred). Setting $k = 0$ or $\gamma = 1$ recovers the noiseless benchmarks of~\cite{brown2026,li2026} verbatim; setting $\gamma = 0, k \ge 1$ directly formalizes the open problem of~\cite[Section~8]{brown2024}. Crucially, we maintain a sharp separation between two information regimes: (i) the \emph{judge-unaware} (unknown-$S$) regime, where neither verifier nor honest provers know $S$ (Main Theorems~1, 3, and~4), and (ii) the \emph{judge-aware} (prover-known $|S| = k$) regime, capturing strategic modeling of human weaknesses~\cite[Section~4.2]{brown2024} where provers know $S$ while the verifier does not (Main Theorem~2).
+
+\subsection{Summary of main results}\label{subsec:summary}
+
+Separating classical and canonical-anchor baselines---exact $k = 0$ recovery of fractional block sensitivity duality $1/\fbs_z(f)$~\cite[Definitions~3.3--3.4]{li2026} and bipartite K\"onig duality $\tau(G) = \nu(G)$~\cite{konig1931}---into \id{FoundationSpec} (Proposition~\ref{prop:foundation}), we establish four main theorems together with five concrete non-vacuity certifications (\id{NonVacuitySpec}), all formally verified in Lean~4.36.0 + Mathlib4:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact minimax thresholds, generalized $\fbs_k$ Farkas duality, and Hub separation (Theorem~\ref{thm:main1}, Section~\ref{sec:main1}; judge-unaware).}
+  \emph{(1a)} Whenever a disjoint nonempty promise pair $(\Dcal_0, \Dcal_1)$ has minimum Hamming separation $d \le 2k$ and $\gamma = 0$, every $q$-query adaptive randomized multi-round Debate or PVG protocol has completeness--soundness gap $\Delta \le 0$. Conversely, for any Boolean instance $(f, z)$ at $\gamma = 0$, positive $1$-query gap holds in PVG iff it holds in Debate iff $d_z(f) \ge 2k + 1$, with universal uniform floor $\Delta_1^{\PVG,*} \ge \frac{d_z(f) - 2k}{n}$.
+  \emph{(1b)} For all valid $(\Dcal_0, \Dcal_1)$ with separation $d \ge 1$ and $\gamma \in [0, 1]$, the unrestricted $1$-query Debate minimax over arbitrary rounds $R$ and message types $\mathrm{Msg}$ is exactly
+  \[
+    \Delta_1^{\Deb,*}(\Dcal_0, \Dcal_1; k, \gamma)
+    = \max\!\left(\gamma,\; 1 - (1 - \gamma)\frac{2k}{d}\right),
+  \]
+  achieved using symmetric coin-flip abstention $c_{\mathrm{abs}} = 1/2$ on base-judge queries when $|D| \le 2k$. For $1$-query PVG on sensitive blocks $\Bcal = \Scal_z(f)$, exact reduction to $0 \le r \le p \in \Delta([n])$ yields strong Farkas duality between $\max_{p, r} (\min_{B \in \Bcal}[\gamma p(B) + (1-\gamma)\Trim_k(r, B)] - (1-\gamma)\|r\|_{(k)})$ and its explicit dual LP \id{fbsDualObj}.
+  \emph{(1c)} On the monotone $3$-CNF Hub $f_m(x) = \bigwedge_{j=1}^m (x_0 \lor x_{2j-1} \lor x_{2j})$ ($n = 2m + 1, z = 1^n$), $k = 0$ gives $\Delta_1^{\PVG,*} = \Delta_1^{\Deb,*} = 1$, whereas a single blind spot ($k = 1$) forces
+  \[
+    \Delta_1^{\PVG,*} = \max\!\left(\frac{1 + 2\gamma}{2m + 1},\; \gamma\right),
+    \qquad
+    \Delta_1^{\PVG,\mathrm{naive}} = \max\!\left(\frac{1 + 2\gamma}{2m + 1},\; 2\gamma - 1\right),
+    \qquad
+    \Delta_1^{\Deb,*} = \frac{1 + 2\gamma}{3},
+  \]
+  yielding sharp selective-abstention threshold $\gamma^*_m = \frac{1}{2m - 1}$, exact Value of Selective Abstention $\VoSA = \frac{2m + 1}{4}$ at $\gamma = 1/2$ for $m \ge 2$ (ratio $1$ at $m = 1$), exact Value of Debate $\VoD = \frac{2m + 1}{3}$ at $\gamma = 0$, and an adaptive $q$-query PVG lower bound $\Delta_q^{\PVG}(f_m, 1^n; 1, 0) \le \min(1, q/m)$.
+
+  \item \textbf{Judge-aware $4$-region sycophancy phase diagram, Braess paradox, and exact $k = 2$ equilibrium (Theorem~\ref{thm:main2}, Section~\ref{sec:main2}; judge-aware).}
+  On the symmetric distance-$d$ independent-coordinate game ($d \ge 2k + 1, d + k \le n, |S| = k$) under fixed Expert-Override Majority (\EOM, effective sample size $q_{\mathrm{eff}} = \min(q, |D|)$, symmetric tie $1/2$):
+  \emph{(2a)} Outside-$S$ flips by Prover~1 and oversized blocks $|B| > d$ by Prover~0 are unconditionally weakly dominated, and two-sided $\mathrm{Sym}(S)$ averaging reduces the full game without loss to the $(k+1)\times(k+1)$ matrix $M^{(q)}_{j,t}$ (\id{eomSymMatrix}). Across $(q, k, \gamma)$, the game exhibits four sharp phases: Region~0 ($d \le 2k, \gamma = 0$) collapse; Region~I ($1 \le q \le 2k, \gamma = 0$) zero-loss pure full sycophancy ($j = k$); Region~II ($1 \le q \le 2k, \gamma \in (0, 1)$) \emph{universal Braess accuracy--honesty paradox} where introducing partial gold escalation strictly lowers equilibrium accuracy below $1$; and Region~III ($q \ge 2k + 1, \gamma \in (0, 1)$) \emph{discontinuous truthfulness snap-back} where pure honesty ($j = 0$) becomes the unique $0$-loss strategy for every $\gamma \in (0, 1)$.
+  \emph{(2b)} At $q = 1$, extremal mixing yields the universal Braess loss floor $L_{\mathrm{ext}}(d, k, \gamma) = \frac{\gamma(1-\gamma)k}{\gamma d + (1-\gamma)(d+k)} > 0$, whose worst-case accuracy dip occurs strictly above $50\%$ escalation at $\gamma_W = \frac{\sqrt{d+k}}{\sqrt{d+k} + \sqrt{d}} \in (1/2, 1)$, and is an exact $2\times 2$ Bang-Bang saddle point at $k = 1$ (and on block-module instances).
+  \emph{(2c)} For every $k \ge 2$ and $1 \le t < k$, Bang-Bang fails by the exact factor $1 + \frac{2t(k-t)}{k(d+k-2t)} > 1$; for $k = 2$ and all $d \ge 5, \gamma \in (0, 1)$, the exact $3\times 3$ equilibrium solves analytically into three rational subregimes separated by $\gamma_1 = \frac{1}{d}$ and $\gamma_2 = \frac{d}{d + 1}$: Subregime~A ($\gamma \le \frac{1}{d}$, mandatory honesty extinction $p'_0 = 0$), Subregime~B ($\frac{1}{d} < \gamma < \frac{d}{d+1}$, full support $p_0, p_1, p_2 > 0$), and Subregime~C ($\gamma \ge \frac{d}{d+1}$, Bang-Bang re-entry with mandatory $p'_1 = 0$ for $\gamma > \frac{d}{d+1}$), satisfying $L^*(d, \gamma) > L_{\mathrm{ext}}(d, 2, \gamma)$ everywhere.
+
+  \item \textbf{Finite-population Hypergeometric Condorcet law, universal breadth optimality, and \FTDQC\ (Theorem~\ref{thm:main3}, Section~\ref{sec:main3}; judge-unaware).}
+  \emph{(3a)} Non-adaptive allocation $\mathbf{a} \in \N^d$ ($\sum a_i = q$) achieves $0$-error at $\gamma = 0$ iff $2\|\mathbf{a}\|_{(k)} \le q - 1$ (uniquely pure breadth $a_i \le 1$ at $q = 2k + 1$). Pure-breadth error $\errb(d, k, q)$ obeys an exact Parity Plateau $\errb(d, k, 2r) = \errb(d, k, 2r-1)$ and Condorcet Step proportional to $(d - 2k)$, together with a binomial-unimodality likelihood ratio that proves universal adaptive breadth optimality $\Delta \le 1 - 2(1-\gamma)^q \errb(d, k, q)$, strict dominance over every smaller distinct-support protocol $s < q$ for odd $3 \le q \le 2k + 1, \gamma < 1$, and escalation plateau breaking for $\gamma \in (0, 1)$.
+  \emph{(3b)} Every $(2k+1)$-robust acyclic fan-in-$2$ Boolean circuit $C(n, s)$ admits a $2$-round deterministic $0$-error \FTDQC\ protocol over fixed raw bitstring concatenation \id{concat4Bits} using at most $2k + 1$ oracle queries ($0$ on any gate-consistency cheat) and at most $2(\clog s + 5) + (2k + 1)(\clog n + 2)$ transcript bit-queries, generalizing~\cite[Theorem~6]{brown2026} ($k = 0$). Conversely, every deterministic $0$-error debate protocol at $\gamma = 0$ on any nonempty $(\Dcal_0, \Dcal_1)$ requires $q \ge 2k + 1$ oracle queries, restoring deterministic-vs-randomized separation ($q = 2k+1$ vs.\ $q = 1, \Delta > 0$) for $k \ge 1$ in contrast to the noiseless regime~\cite[Theorems~13--14]{brown2026}.
+
+  \item \textbf{Exact $O(Mn)$ lifted LP and monotone $2$-CNF graph complexity dichotomy (Theorem~\ref{thm:main4}, Section~\ref{sec:main4}; judge-unaware).}
+  \emph{(4a)} Variational attainment identities for $\|r\|_{(k)}$ and $\Trim_k(r, B)$ yield an exact $O(Mn)$-variable LP equivalence for explicit block families $\Bcal = \{B_1, \dots, B_M\}$.
+  \emph{(4b)} For any simple graph $G = (V, E)$ with $E \ne \emptyset$, the monotone $2$-CNF claim $f_G(x) = \bigwedge_{\{u,v\} \in E}(x_u \lor x_v)$ at $z_0 = 0^n$ has sensitive blocks equal to vertex covers of $G$ ($d_{0^n}(f_G) = \tau(G) \ge 1$): at $k = 0$ oversight is trivial ($\Delta_1^{\Deb,*} = 1, \Delta_1^{\PVG,*} \ge 1/2$), whereas for $k \ge 1$ both variable-$k$ feasibility ($\Delta > 0 \iff \neg\mathrm{HasVertexCover}(G, 2k)$, plus $G \sqcup K_2$ padding) and fixed-$k = 1$ quantitative thresholds ($\forall t \ge 3$, $\Delta_1^{\Deb,*} \ge 1 - 2/t \iff \neg\mathrm{HasVertexCover}(G, t - 1)$, sharp at $t = 3$) are combinatorially equivalent to non-existence of bounded vertex covers (externally $\mathsf{coNP}$-complete via Karp~\cite{karp1972}), while on bipartite graphs K\"onig's theorem $\tau(G) = \nu(G)$ collapses exact minimax computation to $\max(\gamma, 1 - (1-\gamma)2k/\nu(G))$ (externally in $\mathsf{P}$ via Hopcroft--Karp~\cite{hopcroft1973}).
+\end{enumerate}
+
+\subsection{Related work}\label{subsec:related}
+
+Our results bridge four research traditions with explicit structural boundaries separating adjacent models.
+
+\paragraph{Scalable oversight, AI debate, and prover--verifier games.}
+AI safety via debate was proposed by Irving, Christiano, and Amodei~\cite{irving2018} to amplify human judgment via adversarial zero-sum cross-examination, alongside single-prover Prover--Verifier Games (PVG) developed by Anil et al.~\cite{anil2021} and demonstrated empirically for LLM legibility by Kirchner et al.~\cite{kirchner2024}. Brown-Cohen, Irving, and Piliouras~\cite{brown2024} (Anchor~A1) established doubly-efficient debate over deterministic and i.i.d.\ $K$-Lipschitz stochastic oracles (formalizing $O(K^2)$ re-querying in Lean~4) and posed the bounded-subset error open problem in Section~8. Subsequent work formalized neural interactive proofs (Hammond and Adam-Day~\cite{hammond2025}), noiseless Debate Query Complexity (\DQC) showing $\mathsf{PSPACE/poly}$ characterization and no asymptotic advantage for randomization (Brown-Cohen et al.~\cite{brown2026}, Anchor~A2), and instance-optimal fractional block sensitivity ($\fbs$) debate under a perfect oracle (Li, Xun, Chen, and Brown-Cohen~\cite{li2026}, Anchor~A3). Orthogonal single-prover lines avoid debate under uniform $\varepsilon$-robustness or rewinding assumptions (Chen, Kalai, and Xi~\cite{chen2026}; Guan, Kalai, Rothblum, and Xi~\cite{guan2026}), whereas empirical alignment studies document pervasive reward-model and assistant sycophancy (Sharma et al.~\cite{sharma2024}). None of these works analyze persistent, re-query-immune blind spots $|S| \le k$, selective abstention under gold escalation $\gamma$, judge-aware Braess/Nash sycophancy phase transitions, or monotone $2$-CNF blind-spot complexity jumps.
+
+\paragraph{Interactive proofs, refereed games, and game-theoretic persuasion.}
+From complexity theory, single-prover and multi-prover verification descend from interactive proofs (Goldwasser, Micali, and Rackoff~\cite{goldwasser1989}; Babai~\cite{babai1985}; Shamir~\cite{shamir1992}), alternating Turing machines (Chandra, Kozen, and Stockmeyer~\cite{chandra1981}), refereed games (Feige and Kilian~\cite{feige1997}), and refereed delegation of computation (Canetti, Riva, and Rothblum~\cite{canetti2013}). From economic theory, zero-sum minimax duality (von Neumann~\cite{vonneumann1928}), Bayesian persuasion (Kamenica and Gentzkow~\cite{kamenica2011}), and deterministic persuasion/debate mechanisms (Glazer and Rubinstein~\cite{glazer2001,glazer2004,glazer2006}) characterize optimal verification when the receiver is either Bayesian or noiseless ($k = 0$). Our judge-aware Region~II phenomenon---where adding an objectively superior gold-escalation resource strictly degrades equilibrium accuracy---mirrors Braess's paradox in network equilibrium (Braess~\cite{braess1968}), but arises purely from strategic tension between honest and sycophantic provers under a fixed majority rule.
+
+\paragraph{Boolean sensitivity, coding theory, and finite-population jury laws.}
+The threshold $d \ge 2k + 1$ echoes classical minimum-distance error correction (Hamming~\cite{hamming1950}), while instance-wise verification links to block sensitivity (Nisan~\cite{nisan1991}; surveyed in Buhrman and de Wolf~\cite{buhrman2002}), fractional block sensitivity $\fbs$ (Tal~\cite{tal2013}), and sensitivity bounds (Huang~\cite{huang2019}). Unlike classical i.i.d.\ jury theorems (Condorcet~\cite{condorcet1785}) where error decays monotonically with sample size for $p > 1/2$, sampling without replacement from a finite disagreement set of size $d$ containing $k$ blind spots yields an exact Parity Plateau at every even $q = 2r$ and a closed-form Hypergeometric Condorcet Step whose sign flips at $d = 2k$, which we combine with Neyman--Pearson likelihood-ratio optimality~\cite{neyman1933} and exchangeability to prove universal adaptive breadth optimality.
+
+\paragraph{Variational optimization, graph matching, and machine-checked formalization.}
+Our $O(Mn)$ linearization of the Ky-Fan $k$-norm (Fan~\cite{fan1951}) and $k$-trimmed sum adapts the variational representation of sums of $k$ largest terms (Ogryczak and Tamir~\cite{ogryczak2003}) to minimax block games. On monotone $2$-CNF claims, the boundary between intractable and tractable blind-spot oversight coincides with classical vertex cover $\mathsf{NP}$-completeness (Karp~\cite{karp1972}), Hall's marriage theorem~\cite{hall1935}, K\"onig's minimax theorem~\cite{konig1931}, and bipartite maximum matching (Hopcroft and Karp~\cite{hopcroft1973}). Every mathematical theorem in this paper is formally verified in Lean~4~\cite{demoura2021} using Mathlib4~\cite{mathlib2020} against a single proof-free specification module \id{FaultTolerantOversight/Statement.lean} (645 lines), paired with fail-closed axiom, isolation, and independent kernel-replay checks.
+
+\paragraph{Organization.}
+Section~\ref{subsec:overview} summarizes our four proof techniques, notation table, architectural and phase-diagram figures, and a concrete worked example. Section~\ref{sec:prelim} defines the formal framework, explicitly states scope boundaries, and isolates \id{FoundationSpec}. Sections~\ref{sec:main1}, \ref{sec:main2}, \ref{sec:main3}, and~\ref{sec:main4} present self-contained proofs of Main Theorems~1, 2, 3, and~4, respectively. Section~\ref{sec:verification} details the Lean~4 verification architecture, exact Python verification, transparency boundaries, and the four preserved open problems.
+
+\subsection{Proof overview, notation, and worked example}\label{subsec:overview}
+
+Four structural mechanisms unify the proofs across our 11-module acyclic Lean~4 architecture (Figure~\ref{fig:dag}) and notation table (Table~\ref{tab:notation}).
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Hybrid transcript couplings and compact convex minimax duality (Main Theorem~1).}
+  To prove upper bounds across arbitrary multi-round protocols $(R, \mathrm{Msg})$, we pit Prover~1's honest strategy on $v \in \Dcal_1$ against Prover~0's honest strategy on $u \in \Dcal_0$ to obtain a shared hybrid transcript $\tau_{\mathrm{hyb}}$, collapsing completeness minus soundness to a single-tree total-variation bound. Splitting $D(u, v) = S_1 \sqcup S_0$ gives $\Delta \le 0$ for $d \le 2k, \gamma = 0$; averaging uniformly over $k$-subsets of $D$ yields $\max(\gamma, 1 - (1-\gamma)2k/d)$, matched via symmetric coin-flip abstention $c_{\mathrm{abs}} = 1/2$. For $1$-query PVG, eliminating negative base-judge weights produces a concave-minimax program on the compact convex set $K = \{(p, r) : p \in \Delta([n]), 0 \le r \le p\}$, where Hahn--Banach separation yields strong Farkas duality and an explicit closed-form dual certifies the Hub $f_m$ thresholds (Figure~\ref{fig:phase}(a)).
+
+  \item \textbf{Monotone couplings, two-sided $\mathrm{Sym}(S)$ averaging, and $3\times 3$ rational complementary slackness (Main Theorem~2).}
+  Inserting or deleting pure-win/pure-loss coordinates inside the \EOM\ Bernstein polynomial establishes unconditional weak dominance of $A_1 \subseteq S$ and $|B| = d$; averaging over $\mathrm{Sym}(S)$ on both sides collapses the $2^k \times \binom{n}{d}$ game to the $(k+1)\times(k+1)$ matrix $M^{(q)}_{j,t}$. At $q = 1$, an explicit extremal mixture proves the universal floor $L_{\mathrm{ext}}$, an algebraic identity proves the $k \ge 2$ Anti-Bang-Bang factor, and explicit rational primal--dual saddle vectors paired with complementary slackness solve $k = 2$ for all $d \ge 5, \gamma \in (0, 1)$ (Figure~\ref{fig:phase}(b)).
+
+  \item \textbf{Hypergeometric telescoping, exchangeability, and raw-concatenation \FTDQC\ (Main Theorem~3).}
+  Exact Pascal/Vandermonde telescoping proves the Hypergeometric Parity Plateau and Condorcet Step. Under a uniform $k$-subset $S \subseteq D$, every adaptive query tree induces an exchangeable history distribution bounded by binomial-unimodality likelihood ratios (Neyman--Pearson), yielding universal breadth optimality. For circuits, \FTDQC\ executes both provers' gate checks first ($0$ oracle queries) on raw bitstring concatenation \id{concat4Bits} before running $(2k+1)$-bit input majority, matched by a balanced on-the-fly split $a_1 = \lfloor q/2 \rfloor, a_0 = \lceil q/2 \rceil$ on deterministic trees.
+
+  \item \textbf{Variational Ky-Fan linearization and vertex-cover / double-Hall K\"onig duality (Main Theorem~4).}
+  Thresholding at the $(k+1)$-st largest entry of $r \ge 0$ achieves exact equality in the Ky-Fan and Trimmed-Sum variational identities, linearizing $\fbs_k$ into $O(Mn)$ variables. For monotone $2$-CNF graph claims ($E \ne \emptyset$), sensitive blocks at $0^n$ coincide with vertex covers, while K\"onig's theorem $\tau(G) = \nu(G)$ on bipartite graphs follows via two applications of Hall's marriage theorem on a minimum cover.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Compact notation table aligned with \texttt{FaultTolerantOversight/Statement.lean} and \texttt{REVIEW\_GUIDE.md}.}
+\label{tab:notation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+Symbol & Lean Identifier (\id{Statement.lean}) & Meaning and Domain \\
+\midrule
+$x \oplus S,\; d_H(u, v)$ & \id{BitVecN}, \id{xorSet}, \id{disagreeSet}, \id{hammingDist} & Bitstring $x \in \{0,1\}^n$, flip on $S \subseteq [n]$, disagreement set, Hamming distance \\
+$(\Dcal_0, \Dcal_1),\; \Scal_z(f)$ & \id{PromisePair}, \id{Valid}, \id{HasExactSep}, \id{sensitiveBlocks} & Disjoint nonempty promise pair (min distance $d$); sensitive blocks at $z$ \\
+$T,\; \mathrm{acc}(T; \gamma, x, S)$ & \id{OracleTree}, \id{Valid}, \id{Deterministic}, \id{queryDepth}, \id{accProb} & Adaptive randomized $(k, \gamma)$ blind-spot verifier tree (\id{WType}) \\
+$\Pi = (V, P_1, P_0)$ & \id{DebateProtocol}, \id{Valid}, \id{ValidDet}, \id{DebateAchievesGap} & Judge-unaware $R$-round $2$-prover debate with post-transcript tree $V$ \\
+$\|r\|_{(k)},\; \Trim_k(r, B)$ & \id{kyFanNorm}, \id{trimSum}, \id{fbsPrimalObj}, \id{fbsDualObj} & Ky-Fan $k$-norm, $k$-trimmed sum, primal/dual $1$-query PVG $\fbs_k$ objectives \\
+$f_m(x)$ & \id{LiftedFBSLPFeasible}, \id{liftedFBSLPObj}, \id{hubCNF} & $O(Mn)$ lifted LP and monotone $3$-CNF Hub on $n = 2m + 1$ bits \\
+$L_{\EOM},\; M^{(q)}_{j,t},\; L_{\mathrm{ext}},\; L^*_{k=2}$ & \id{eomLoss}, \id{eomSymMatrix}, \id{lExt}, \id{k2LossStar} & Judge-aware \EOM\ loss ($q_{\mathrm{eff}} = \min(q, |D|)$, tie $1/2$), $q=1$ floor, $k=2$ value \\
+$\errb(d, k, q)$ & \id{errBreadth} & Hypergeometric majority error on $q$ distinct draws ($d$ bits, $k$ blind spots) \\
+$C(n, s),\; \FTDQC$ & \id{FanIn2Circuit}, \id{CircuitRobust}, \id{BitQueryTree}, \id{concat4Bits} & Acyclic fan-in-$2$ circuit, $(2k+1)$-robustness, fixed raw-bit \FTDQC\ protocol \\
+$f_G,\; \tau(G),\; \nu(G)$ & \id{GraphHasEdge}, \id{graph2CNF}, \id{HasVertexCover}, \id{IsBipartite} & Monotone $2$-CNF graph claim ($E \ne \emptyset$), vertex cover, $G \sqcup K_2$, matching \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1.0cm, y=1.0cm,
+  mod/.style={draw=black, fill=white, rectangle, rounded corners=1.5pt,
+              align=center, font=\scriptsize, inner xsep=2pt, inner ysep=2.5pt, line width=0.55pt},
+  spec/.style={mod, line width=1.10pt},
+  dep/.style={-{Stealth[length=4pt,width=3pt]}, black, line width=0.55pt},
+  dashdep/.style={-{Stealth[length=4pt,width=3pt]}, black!70, dashed, line width=0.50pt},
+  lane/.style={font=\scriptsize\itshape, black!75, anchor=west}
+]
+  \node[lane] at (0.10, -0.80) {Specification \& core spine};
+  \node[lane] at (4.20, -0.80) {Theorem branches (Main Theorems 1--4)};
+  \node[lane] at (11.50, -0.80) {Witnesses \& assembly};
+
+  \node[spec, text width=2.25cm, minimum height=0.88cm] (Statement) at (1.35, 4.80) {\texttt{Statement}\\{\tiny 645L, 0 thms}};
+  \node[mod,  text width=2.25cm, minimum height=0.88cm] (KyFanLP)   at (1.35, 2.40) {\texttt{KyFanLP}\\{\tiny 1421L, Thm.\,1b+4a}};
+  \node[mod,  text width=2.25cm, minimum height=0.88cm] (Minimax)   at (1.35, 0.00) {\texttt{MinimaxCore}\\{\tiny 901L, Thm.\,1a+1b}};
+
+  \node[mod, text width=2.75cm, minimum height=0.86cm] (Hub)    at (6.30, 4.80) {\texttt{HubSeparation}\\{\tiny 1063L, Thm.\,1c Hub}};
+  \node[mod, text width=2.85cm, minimum height=0.86cm] (SycP)   at (5.30, 3.60) {\texttt{SycophancyPhase}\\{\tiny 1995L, Thm.\,2a+2b}};
+  \node[mod, text width=2.55cm, minimum height=0.86cm] (SycK2)  at (9.10, 3.60) {\texttt{SycophancyK2}\\{\tiny 525L, Thm.\,2c ($k=2$)}};
+  \node[mod, text width=2.85cm, minimum height=0.86cm] (Cond)   at (6.30, 2.40) {\texttt{CondorcetBreadth}\\{\tiny 1988L, Thm.\,3a}};
+  \node[mod, text width=2.85cm, minimum height=0.86cm] (FTDQC)  at (6.30, 1.20) {\texttt{FTDQC}\\{\tiny 1205L, Thm.\,3b}};
+  \node[mod, text width=2.85cm, minimum height=0.86cm] (Graph)  at (6.30, 0.00) {\texttt{GraphComplexity}\\{\tiny 607L, Thm.\,4b + K\"onig}};
+
+  \node[mod,  text width=2.20cm, minimum height=0.88cm] (NonVac) at (12.60, 3.60) {\texttt{NonVacuity}\\{\tiny 453L, NV1--NV5}};
+  \node[spec, text width=2.20cm, minimum height=0.92cm] (Master) at (12.60, 1.20) {\texttt{Master}\\{\tiny 126L, 7 specs}};
+
+  \draw[dep] (Statement.south) -- (KyFanLP.north);
+  \draw[dep] (KyFanLP.south) -- (Minimax.north);
+
+  \draw[black, line width=0.55pt] (Minimax.east) -- (3.20, 0.00) -- (3.20, 4.80);
+  \draw[dep] (3.20, 4.80) -- (Hub.west);
+  \draw[dep] (3.20, 3.60) -- (SycP.west);
+  \draw[dep] (3.20, 2.40) -- (Cond.west);
+  \draw[dep] (3.20, 1.20) -- (FTDQC.west);
+  \draw[dep] (3.20, 0.00) -- (Graph.west);
+
+  \draw[dep] (SycP.east) -- (SycK2.west);
+
+  \draw[black, line width=0.55pt] (Hub.east)   -- (10.95, 4.80) -- (10.95, 0.00);
+  \draw[black, line width=0.55pt] (SycK2.east) -- (10.95, 3.60);
+  \draw[black, line width=0.55pt] (Cond.east)  -- (10.95, 2.40);
+  \draw[black, line width=0.55pt] (FTDQC.east) -- (10.95, 1.20);
+  \draw[black, line width=0.55pt] (Graph.east) -- (10.95, 0.00);
+  \draw[dep] (10.95, 3.60) -- (NonVac.west);
+  \draw[dep] (10.95, 1.20) -- (Master.west);
+  \draw[dep] (NonVac.south) -- (Master.north);
+
+  \draw[dashdep] (Statement.north) -- (1.35, 5.95) -- (14.20, 5.95)
+    node[pos=0.50, fill=white, inner sep=1.5pt, font=\tiny\itshape] {proof-free spec locks (all 10 proof modules import \texttt{Statement})}
+    -- (14.20, 1.20) -- (Master.east);
+\end{tikzpicture}}
+\caption{Acyclic 11-module Lean~4.36.0 dependency architecture of \texttt{FaultTolerantOversight} (10,929 declaration lines plus 22-line thin barrel). Thick borders mark the proof-free Mathlib-only specification \texttt{Statement.lean} and top-level \texttt{Master.lean}.}
+\label{fig:dag}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1.0cm, y=1.0cm,
+  ax/.style={-{Stealth[length=4pt,width=2.8pt]}, black!80, line width=0.55pt},
+  solidc/.style={black, line width=1.05pt},
+  dashc/.style={black!75, dashed, line width=0.80pt},
+  dotc/.style={black!65, dotted, line width=0.85pt},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.2pt}
+]
+  % Panel (a): Hub f_3 (m=3, n=7, k=1), x in [0, 5.2] -> gamma in [0,1], y in [0, 4.0] -> Delta in [0,1]
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\footnotesize\bfseries, anchor=west] at (-0.25, 4.82) {(a) Hub $f_3$ ($n = 7, k = 1$): VoSA \& VoD};
+    \draw[ax] (0,0) -- (5.55,0) node[right, font=\scriptsize] {$\gamma$};
+    \draw[ax] (0,0) -- (0,4.35) node[left, font=\scriptsize] {$\Delta_1$};
+
+    % Ticks
+    \foreach \gx/\gt in {0/0, 1.04/{\frac{1}{5}}, 2.60/{\frac{1}{2}}, 3.47/{\frac{2}{3}}, 5.20/1} {
+      \draw (\gx, 0) -- (\gx, -0.09);
+      \node[below, font=\tiny] at (\gx, -0.09) {$\gt$};
+    }
+    \foreach \gy/\gt in {0/0, 0.57/{\frac{1}{7}}, 1.33/{\frac{1}{3}}, 2.00/{\frac{1}{2}}, 4.00/1} {
+      \draw (0, \gy) -- (-0.09, \gy);
+      \node[left, font=\tiny] at (-0.09, \gy) {$\gt$};
+    }
+
+    % Vertical guides
+    \draw[black!35, densely dotted] (1.04, 0) -- (1.04, 0.80);
+    \draw[black!35, densely dotted] (2.60, 0) -- (2.60, 2.00);
+    \draw[black!35, densely dotted] (3.47, 0) -- (3.47, 1.333);
+
+    % Debate: (1 + 2g)/3 -> y = 4*(1+2g)/3: g=0 -> 1.333, g=1 -> 4.0
+    \draw[dotc] (0, 1.333) -- (5.20, 4.00);
+    % Optimal PVG: max((1+2g)/7, g): (0, 4/7=0.571) -> (1/5, 4/5=0.80) -> (1, 4.0)
+    \draw[solidc] (0, 0.571) -- (1.04, 0.80) -- (5.20, 4.00);
+    % Naive PVG: max((1+2g)/7, 2g-1): (0, 0.571) -> (2/3, 4*(7/3)/7=1.333) -> (1, 4.0)
+    \draw[dashc] (0, 0.571) -- (3.467, 1.333) -- (5.20, 4.00);
+
+    % VoSA bracket at gamma = 1/2: opt = 1/2 (y=2.0), naive = 2/7 (y=1.143)
+    \draw[{Stealth[length=3pt,width=2.2pt]}-{Stealth[length=3pt,width=2.2pt]}, black, line width=0.65pt]
+      (2.60, 1.16) -- (2.60, 1.98);
+    \node[lbl, anchor=west] at (2.70, 1.62) {$\VoSA = \frac{7}{4}$};
+
+    % Key points
+    \filldraw[fill=white, draw=black, line width=0.7pt] (1.04, 0.80) circle (2.0pt);
+    \filldraw[fill=black] (2.60, 2.00) circle (1.8pt);
+    \filldraw[fill=black] (2.60, 1.143) circle (1.8pt);
+    \filldraw[fill=black] (0, 1.333) circle (1.8pt);
+    \filldraw[fill=black] (0, 0.571) circle (1.8pt);
+
+    % Curve labels
+    \node[lbl, anchor=south east] at (2.35, 2.75) {Debate $\frac{1+2\gamma}{3}$};
+    \node[lbl, anchor=west] at (0.35, 0.30) {$\gamma^*_3 = \frac{1}{5}$};
+    \node[lbl, anchor=north west] at (3.20, 2.52) {Opt.\ PVG};
+    \node[lbl, anchor=north west] at (3.68, 1.45) {Naive ($r=p$)};
+  \end{scope}
+
+  % Panel (b): Judge-aware k=2, d=5, x in [0, 5.2] -> gamma in [0,1], y in [0, 4.0] -> Loss in [0, 0.10] (scale 40)
+  \begin{scope}[shift={(7.45,0)}]
+    \node[font=\footnotesize\bfseries, anchor=west] at (-0.25, 4.82) {(b) Judge-Aware $k = 2, d = 5$: $3$-Subregime Nash};
+    \draw[ax] (0,0) -- (5.55,0) node[right, font=\scriptsize] {$\gamma$};
+    \draw[ax] (0,0) -- (0,4.35) node[left, font=\scriptsize] {Loss};
+
+    % Ticks
+    \foreach \gx/\gt in {0/0, 1.04/{\frac{1}{5}}, 2.60/{\frac{1}{2}}, 4.333/{\frac{5}{6}}, 5.20/1} {
+      \draw (\gx, 0) -- (\gx, -0.09);
+      \node[below, font=\tiny] at (\gx, -0.09) {$\gt$};
+    }
+    \foreach \gy/\gt in {0/0, 1.60/{0.04}, 3.20/{0.08}, 4.00/{0.10}} {
+      \draw (0, \gy) -- (-0.09, \gy);
+      \node[left, font=\tiny] at (-0.09, \gy) {$\gt$};
+    }
+
+    % Subregime vertical separators gamma_1 = 1/5 (x=1.04), gamma_2 = 5/6 (x=4.333)
+    \draw[black!45, dashed, line width=0.55pt] (1.04, 0) -- (1.04, 4.38);
+    \draw[black!45, dashed, line width=0.55pt] (4.333, 0) -- (4.333, 4.38);
+
+    \node[lbl, font=\tiny\itshape] at (0.52, 4.30) {A ($p_0{=}0$)};
+    \node[lbl, font=\tiny\itshape] at (2.68, 4.30) {B (full support)};
+    \node[lbl, font=\tiny\itshape] at (4.84, 4.30) {C ($p_1{=}0$)};
+
+    % Exact L*(5, gamma) * 40 sampled from exact rational values
+    \draw[solidc]
+      (0.000, 0.000) -- (0.260, 0.559) -- (0.520, 1.089) -- (0.780, 1.585) -- (1.040, 2.043)
+      -- (1.560, 2.822) -- (2.080, 3.381) -- (2.600, 3.673) -- (3.120, 3.654) -- (3.640, 3.287)
+      -- (4.160, 2.550) -- (4.333, 2.222) -- (4.680, 1.440) -- (4.940, 0.760) -- (5.200, 0.000);
+
+    % Exact L_ext(5, 2, gamma) * 40
+    \draw[dashc]
+      (0.000, 0.000) -- (0.260, 0.551) -- (0.520, 1.059) -- (0.780, 1.522) -- (1.040, 1.939)
+      -- (1.560, 2.625) -- (2.080, 3.097) -- (2.600, 3.333) -- (3.120, 3.310) -- (3.640, 3.000)
+      -- (4.160, 2.370) -- (4.333, 2.083) -- (4.680, 1.385) -- (4.940, 0.745) -- (5.200, 0.000);
+
+    % Three NonVacuity witnesses: (0.1, 43/1580), (0.5, 9/98), (0.9, 9/250)
+    \filldraw[fill=black] (0.520, 1.089) circle (1.8pt);
+    \filldraw[fill=black] (2.600, 3.673) circle (1.8pt);
+    \filldraw[fill=black] (4.680, 1.440) circle (1.8pt);
+    \filldraw[fill=white, draw=black, line width=0.7pt] (1.040, 2.043) circle (2.0pt);
+    \filldraw[fill=white, draw=black, line width=0.7pt] (4.333, 2.222) circle (2.0pt);
+
+    \node[lbl, anchor=south] at (2.60, 3.74) {$\frac{9}{98} > \frac{1}{12}$};
+    \node[lbl, anchor=north west] at (0.55, 0.92) {$\frac{43}{1580}$};
+    \node[lbl, anchor=west] at (4.74, 1.52) {$\frac{9}{250}$};
+    \node[lbl, anchor=north east] at (3.75, 2.65) {$L_{\mathrm{ext}}$};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Quantitative phase transitions in \textup{FT-OVERSIGHT}. \textbf{(a)}~Judge-unaware $1$-query gaps on the monotone $3$-CNF Hub $f_3$ ($n = 7, k = 1$): optimal PVG switches to pure base-judge abstention at $\gamma^*_3 = 1/5$, achieving $\VoSA = 7/4$ at $\gamma = 1/2$ and trailing Debate by $\VoD = 7/3$ at $\gamma = 0$. \textbf{(b)}~Judge-aware $k = 2, d = 5$ exact rational Nash loss $L^*(5, \gamma)$ strictly exceeding the Bang-Bang floor $L_{\mathrm{ext}}(5, 2, \gamma)$ across Subregimes~A ($\gamma \le 1/5$), B ($1/5 < \gamma < 5/6$), and C ($\gamma \ge 5/6$).}
+\label{fig:phase}
+\end{figure}
+
+\begin{example}[Worked Hub $f_3$ and judge-aware $k = 2, d = 5$ instances]\label{ex:worked}
+\emph{(i) Judge-unaware Hub $f_3$ ($m = 3, n = 7, k = 1$, Figure~\ref{fig:phase}(a)).}
+At reference $z = 1^7$, the minimal sensitive blocks are $B_1 = \{0, 1, 2\}, B_2 = \{0, 3, 4\}, B_3 = \{0, 5, 6\}$, all sharing the hub coordinate $0$ ($d_z(f_3) = 3$). At $k = 0$, querying $0$ gives $\Delta_1^{\PVG,*} = 1$. At $k = 1$, an adversary hiding the blind spot at $0$ collapses $\gamma = 0$ PVG to $\Delta_1^{\PVG,*} = \frac{1}{7}$, while $1$-query Debate attains $\frac{1}{3}$ ($\VoD = \frac{7}{3}$). Above $\gamma^*_3 = \frac{1}{5}$, optimal PVG concentrates $p$ on the hub $0$ and abstains on base-judge responses ($r = 0$), achieving $\Delta_1^{\PVG,*}(\frac{1}{2}) = \frac{1}{2}$ versus $\frac{2}{7}$ for naive always-trust ($\VoSA = \frac{7}{4}$).
+
+\emph{(ii) Judge-aware $k = 2, d = 5$ ($q = 1$, Figure~\ref{fig:phase}(b)).}
+The critical thresholds are $\gamma_1 = \frac{1}{5}$ and $\gamma_2 = \frac{5}{6}$. Evaluating Theorem~\ref{thm:main2}(c) at one point in each subregime confirms strict Braess deepening over $L_{\mathrm{ext}}(5, 2, \gamma)$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Subregime~A} ($\gamma = \frac{1}{10}$): $L^* = \frac{43}{1580} > \frac{9}{340} = L_{\mathrm{ext}}$, $p^* = \bigl(0, \frac{9}{79}, \frac{70}{79}\bigr)$ ($p_0^* = 0$ forced by row-$0$ slack $\frac{1}{790} > 0$).
+  \item \emph{Subregime~B} ($\gamma = \frac{1}{2}$): $L^* = \frac{9}{98} > \frac{1}{12} = L_{\mathrm{ext}}$, $p^* = \bigl(\frac{15}{98}, \frac{24}{49}, \frac{5}{14}\bigr)$ (all three entries strictly positive).
+  \item \emph{Subregime~C} ($\gamma = \frac{9}{10}$): $L^* = \frac{9}{250} > \frac{9}{260} = L_{\mathrm{ext}}$, $p^* = \bigl(\frac{9}{10}, 0, \frac{1}{10}\bigr)$ ($p_1^* = 0$ forced by row-$1$ slack $\frac{1}{1500} > 0$).
+\end{itemize}
+\end{example}
+
+\section{Model, Information Regimes, and Foundational Baselines}\label{sec:prelim}
+
+For $n \in \N$, write $\mathrm{BitVecN}(n) \coloneqq \{0, 1\}^n$ (indexed by $\mathrm{Fin}\,n = \{0, \dots, n - 1\}$). For $x \in \{0, 1\}^n$ and $S \subseteq \mathrm{Fin}\,n$, let $x \oplus S$ denote coordinatewise negation on $S$: $(x \oplus S)_i = \neg x_i$ if $i \in S$ and $x_i$ otherwise. For $u, v \in \{0, 1\}^n$, let $D(u, v) \coloneqq \{i \in \mathrm{Fin}\,n : u_i \ne v_i\}$ and $d_H(u, v) \coloneqq |D(u, v)|$.
+
+\begin{definition}[Promise pairs and sensitive blocks]\label{def:promise}
+A \emph{promise pair} $P = (\Dcal_0, \Dcal_1)$ consists of finite subsets $\Dcal_0, \Dcal_1 \subseteq \{0, 1\}^n$; it is \emph{valid} if $\Dcal_0 \ne \emptyset$, $\Dcal_1 \ne \emptyset$, and $\Dcal_0 \cap \Dcal_1 = \emptyset$. We say $P$ has separation at least $d$ if $d_H(u, v) \ge d$ for all $u \in \Dcal_0, v \in \Dcal_1$, and \emph{exact separation} $d$ if equality holds for some pair $(u, v) \in \Dcal_0 \times \Dcal_1$. For a Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ and reference $z \in \{0, 1\}^n$, the \emph{sensitive blocks} at $z$ are $\Scal_z(f) \coloneqq \{B \subseteq \mathrm{Fin}\,n : f(z \oplus B) \ne f(z)\}$, and the \emph{instance promise} is $P_{f,z} \coloneqq (\{u : f(u) \ne f(z)\}, \{z\})$.
+\end{definition}
+
+\begin{definition}[Persistent blind-spot oracle and adaptive verifier trees]\label{def:oracle-tree}
+Fix a blind-spot budget $k \in \N$ and gold escalation probability $\gamma \in [0, 1]$. Under persistent blind-spot set $S \subseteq \mathrm{Fin}\,n$ ($|S| \le k$), querying coordinate $i \in \mathrm{Fin}\,n$ on input $x$ yields outcome $(\mathrm{true}, x_i)$ with probability $\gamma$ (escalated gold oracle) and $(\mathrm{false}, (x \oplus S)_i)$ with probability $1 - \gamma$ (base judge). An \emph{adaptive randomized oracle tree} $T$ (\id{OracleTree n}) is a finite-branching rooted decision tree with three node types: (i) a leaf outputting acceptance probability $p \in [0, 1]$; (ii) a query node inspecting $i \in \mathrm{Fin}\,n$ and branching on $(\mathrm{esc}, b) \in \{0, 1\} \times \{0, 1\}$; and (iii) a chance node taking a finite convex combination $\sum_{j=1}^m w_j T_j$ ($w_j \ge 0, \sum w_j = 1$). A tree $T$ is \emph{valid} if every leaf has $p \in [0, 1]$ and every chance node is a probability distribution; it is \emph{deterministic} if it has no chance nodes and every leaf has $p \in \{0, 1\}$. Write $\mathrm{queryDepth}(T)$ for the maximum number of query nodes on any root-to-leaf path, $\mathrm{maxDistinctQueries}(T)$ for the maximum number of distinct coordinates queried along any path, and $\mathrm{acc}(T; \gamma, x, S) \in [0, 1]$ for the induced acceptance probability.
+
+A single-prover verifier $T$ achieves completeness--soundness gap $\Delta \in \R$ on $(P, k, \gamma)$ (written $\mathrm{PVGAchievesGap}(P, k, \gamma, T, \Delta)$) if there exist $c, s \in \R$ with $\Delta \le c - s$ such that $\mathrm{acc}(T; \gamma, v, S) \ge c$ for all $v \in \Dcal_1, |S| \le k$ and $\mathrm{acc}(T; \gamma, u, S) \le s$ for all $u \in \Dcal_0, |S| \le k$.
+\end{definition}
+
+\begin{definition}[Judge-unaware $R$-round $2$-prover Debate protocol]\label{def:debate}
+For $R \in \N$ and message type $\mathrm{Msg}$, deterministic $R$-round strategies $s_1 \in \mathrm{P1Strat}(\mathrm{Msg}, R)$ and $s_0 \in \mathrm{P0Strat}(\mathrm{Msg}, R)$ deterministically generate an alternating transcript $\mathrm{runTranscript}(s_1, s_0) \in (\mathrm{Msg} \times \mathrm{Msg})^R$, and finite-support mixed strategies $\mu_1, \mu_0$ define distributions over pure strategies. A \emph{judge-unaware Debate protocol} $\Pi = (V, P_1^{\mathrm{hon}}, P_0^{\mathrm{hon}})$ (\id{DebateProtocol n Msg R}) consists of a post-transcript verifier map $V : (\mathrm{Msg} \times \mathrm{Msg})^R \to \mathrm{OracleTree}(n)$ and honest mixed strategies depending only on $x \in \{0, 1\}^n$. It is \emph{$q$-valid} if every $V(\tau)$ is valid with $\mathrm{queryDepth}(V(\tau)) \le q$ and honest mixtures are valid on $\Dcal_1, \Dcal_0$; it is \emph{deterministic $q$-valid} (\id{ValidDet}) if additionally every $V(\tau)$ is deterministic and honest mixtures have support size $1$. Writing $\mathrm{debateAcc}(V, \gamma, x, S, \mu_1, \mu_0) \coloneqq \E_{s_1 \sim \mu_1, s_0 \sim \mu_0}[\mathrm{acc}(V(\mathrm{runTranscript}(s_1, s_0)); \gamma, x, S)]$, $\Pi$ achieves gap $\Delta$ ($\mathrm{DebateAchievesGap}(P, k, \gamma, \Pi, \Delta)$) if there exist $c, s \in \R$ with $\Delta \le c - s$ such that $\mathrm{debateAcc}(V, \gamma, v, S, P_1^{\mathrm{hon}}(v), \mu_0) \ge c$ for all $v \in \Dcal_1$, valid $\mu_0$, and $|S| \le k$, and $\mathrm{debateAcc}(V, \gamma, u, S, \mu_1, P_0^{\mathrm{hon}}(u)) \le s$ for all $u \in \Dcal_0$, valid $\mu_1$, and $|S| \le k$.
+\end{definition}
+
+\begin{remark}[Two information regimes and explicit scope boundaries]\label{rem:scope}
+Two model boundaries are maintained explicitly throughout:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+  \item \emph{Judge-Unaware vs.\ Judge-Aware:} In Definitions~\ref{def:oracle-tree}--\ref{def:debate} (Main Theorems~1, 3, and~4), honest provers do not observe $S$ and guarantees hold uniformly over all $|S| \le k$. In Section~\ref{sec:main2} (Main Theorem~2), both provers observe the exact blind-spot set $S$ ($|S| = k$), while the verifier does not observe $S$ and applies the fixed Expert-Override Majority (\EOM) rule on symmetric distance-$d$ independent-coordinate instances. We do not claim \EOM\ is Stackelberg-optimal over all judge-aware verifier commitments (preserved as Open Boundary~1 in Section~\ref{sec:verification}).
+  \item \emph{Post-transcript adaptive trees:} \id{DebateProtocol} models arbitrary-round prover interaction followed by an adaptive randomized oracle tree $V(\tau)$, without mid-debate verifier-to-prover challenges or oracle-to-prover feedback. Note that the impossibility, $1$-query minimax, and deterministic query lower bounds (Theorems~\ref{thm:main1}(a,b) and~\ref{thm:main3}(b)) quantify universally over all $(R, \mathrm{Msg})$ in this class, while the $2$-round circuit protocol \FTDQC\ (Theorem~\ref{thm:main3}(b)) operates over fixed raw bitstring concatenation \id{concat4Bits} with zero preprocessing.
+  \item \emph{Formal encoding details:} In Lean~4 (\id{Statement.lean:50--64,263--296}), \id{OracleTree} and \id{BitQueryTree} are realized as inductive \id{WType}s so that finite-depth structural induction holds directly without external measure-theoretic machinery.
+\end{enumerate}
+\end{remark}
+
+For $r \in \R^n$, $k \in \N$, and $B \subseteq \mathrm{Fin}\,n$, define the \emph{Ky-Fan $k$-norm} and \emph{$k$-trimmed block sum} by
+\[
+  \|r\|_{(k)} \coloneqq \max_{\substack{S \subseteq \mathrm{Fin}\,n \\ |S| \le k}} \sum_{i \in S} r_i,
+  \qquad
+  \Trim_k(r, B) \coloneqq \min_{\substack{S \subseteq B \\ |S| \le k}} \sum_{i \in B \setminus S} r_i.
+\]
+For a nonempty block family $\Bcal \subseteq 2^{\mathrm{Fin}\,n}$, a pair $(p, r)$ is \emph{primal feasible} (\id{FBSPrimalFeasible}) if $p \in \Delta(\mathrm{Fin}\,n)$ and $0 \le r_i \le p_i$ for all $i$, with objective
+\[
+  \Phi_{\Bcal,k,\gamma}(p, r) \coloneqq \min_{B \in \Bcal}\bigl[\gamma\, p(B) + (1 - \gamma)\,\Trim_k(r, B)\bigr] - (1 - \gamma)\,\|r\|_{(k)}.
+\]
+A triple $(\mu, \alpha, \beta)$ is \emph{dual feasible} (\id{FBSDualFeasible}) if $\mu \in \Delta(\Bcal)$ (supported on $\Bcal$), $\alpha \in [0, 1]^n$ with $\sum_i \alpha_i \le k$, and $\beta_{B,i} \in [0, 1]$ with $\sum_{i \in B} \beta_{B,i} \le k$ for every $B \in \Bcal$, with objective
+\begin{align*}
+  \Psi_{\Bcal,\gamma}(\mu, \alpha, \beta) \coloneqq \max_{i \in \mathrm{Fin}\,n}\Biggl(
+    &\gamma \sum_{B \in \Bcal : i \in B} \mu_B \\
+    &+ (1 - \gamma)\max\!\Bigl(0,\; \sum_{B \in \Bcal : i \in B} \mu_B(1 - \beta_{B,i}) - \alpha_i\Bigr)
+  \Biggr).
+\end{align*}
+
+We isolate our classical and canonical-anchor baselines in \id{FoundationSpec} (lines~335--351 of \id{Statement.lean}).
+
+\begin{proposition}[Foundational recovery and classical baselines]\label{prop:foundation}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=1pt]
+  \item \textup{(Exact $k = 0$ recovery of~\cite[Definitions~3.3--3.4]{li2026}.)} For every $n \ge 1$, nonempty $\Bcal \subseteq 2^{\mathrm{Fin}\,n}$, and $\gamma \in [0, 1]$, there exist $p^* \in \Delta(\mathrm{Fin}\,n)$ and $\mu^* \in \Delta(\Bcal)$ such that
+  \begin{align*}
+    \max_{p \in \Delta(\mathrm{Fin}\,n)} \min_{B \in \Bcal} \sum_{i \in B} p_i
+    &= \min_{B \in \Bcal} \sum_{i \in B} p^*_i
+    = \max_{i \in \mathrm{Fin}\,n} \sum_{B \in \Bcal : i \in B} \mu^*_B \\
+    &= \min_{\mu \in \Delta(\Bcal)} \max_{i \in \mathrm{Fin}\,n} \sum_{B \in \Bcal : i \in B} \mu_B
+    = \Phi_{\Bcal,0,\gamma}(p^*, p^*).
+  \end{align*}
+  When $\Bcal = \Scal_z(f)$, this common value equals $1/\fbs_z(f)$.
+  \item \textup{(Bipartite K\"onig duality~\cite{konig1931}.)} For every finite simple graph $G$ on $\mathrm{Fin}\,n$ that is bipartite, if $\tau$ is the minimum vertex-cover size and $\nu$ is the maximum matching size of $G$, then $\tau = \nu$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) specializes Theorem~\ref{thm:main1}(b) (proved in Section~\ref{sec:main1}) to $k = 0$: when $k = 0$, the only subset $S$ with $|S| \le 0$ is $S = \emptyset$, so $\|r\|_{(0)} = 0$, $\Trim_0(r, B) = \sum_{i \in B} r_i$, and every dual feasible $(\mu, \alpha, \beta)$ satisfies $\alpha \equiv 0$ and $\beta \equiv 0$. Since $\Phi_{\Bcal,0,\gamma}(p, r)$ is maximized in $r \le p$ at $r = p$, where $\gamma p(B) + (1-\gamma)p(B) = p(B)$, strong duality immediately yields $\Phi_{\Bcal,0,\gamma}(p^*, p^*) = \min_{B \in \Bcal} p^*(B) = \max_i \sum_{B \ni i} \mu^*_B$.
+
+For~(b), let $\mathrm{col} : \mathrm{Fin}\,n \to \{0, 1\}$ be a proper $2$-coloring with bipartition $L = \mathrm{col}^{-1}(0)$ and $R = \mathrm{col}^{-1}(1)$, and let $C$ be a minimum vertex cover ($|C| = \tau$). Weak duality $\nu \le \tau$ holds for any graph because every edge in a matching $M$ must contain at least one vertex of $C$ and edges of $M$ are vertex-disjoint. For $\tau \le \nu$, set $C_L \coloneqq C \cap L$ and $C_R \coloneqq C \cap R$. For any subset $A \subseteq C_L$, its neighborhood $N_{R \setminus C_R}(A)$ in $R \setminus C_R$ must satisfy $|N_{R \setminus C_R}(A)| \ge |A|$; otherwise replacing $A$ by $N_{R \setminus C_R}(A)$ in $C$ would still cover every edge (no edge links $A$ to $L$, and all edges from $A$ to $C_R$ are covered by $C_R$), contradicting minimality of $|C| = \tau$. By Hall's marriage theorem~\cite{hall1935}, there exists an injective matching $M_L$ from $C_L$ into $R \setminus C_R$ of size $|C_L|$. Symmetrically, Hall's condition holds for $C_R$ into $L \setminus C_L$, yielding an injective matching $M_R$ of size $|C_R|$. Because $C_L, R \setminus C_R, C_R, L \setminus C_L$ are pairwise disjoint, $M_L \cup M_R$ is a valid matching of size $|C_L| + |C_R| = \tau$, so $\tau \le \nu$.
+\end{proof}
+
+\section{Main Theorem 1: Minimax Thresholds, \texorpdfstring{$\fbs_k$}{fbs\_k} Duality, and Hub Separation}\label{sec:main1}
+
+\begin{theorem}[Main Theorem~1; judge-unaware unknown-$S$ regime]\label{thm:main1}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Coupling impossibility, feasibility dichotomy, and uniform floor.)}
+  Let $P = (\Dcal_0, \Dcal_1)$ be valid on $\{0, 1\}^n$. If there exist $u \in \Dcal_0, v \in \Dcal_1$ with $d_H(u, v) \le 2k$, then for every $q, R \in \N$, message type $\mathrm{Msg}$, $q$-valid Debate protocol $\Pi$, and $q$-valid PVG tree $T$, any achievable gap at $\gamma = 0$ satisfies $\Delta \le 0$. Conversely, for $n \ge 1$ and $(f, z)$ with valid $P_{f,z}$ of exact separation $d$:
+  \begin{align*}
+    \bigl(\exists T\;\text{$1$-valid PVG with }\Delta > 0\bigr)
+    &\iff
+    \bigl(\exists (R,\mathrm{Msg},\Pi)\;\text{$1$-valid Debate with }\Delta > 0\bigr) \\
+    &\iff
+    d \ge 2k + 1,
+  \end{align*}
+  and whenever $d \ge 2k + 1$, a $1$-valid PVG tree achieves gap $\Delta = \frac{d - 2k}{n}$ at $\gamma = 0$.
+
+  \item \textup{(Exact $1$-query Debate minimax and PVG $\fbs_k$ strong Farkas duality.)}
+  For every valid $P$ with exact separation $d \ge 1$, $k \in \N$, and $\gamma \in [0, 1]$, setting $v_{\Deb} \coloneqq \max\!\bigl(\gamma, 1 - (1-\gamma)\frac{2k}{d}\bigr)$, every $1$-valid Debate protocol $(R, \mathrm{Msg}, \Pi)$ achieving gap $\Delta$ satisfies $\Delta \le v_{\Deb}$, and an explicit $1$-round protocol ($\mathrm{Msg} = \{0,1\}^n$) attains $\Delta = v_{\Deb}$.
+
+  Moreover, for every $n \ge 1$, $k \in \N$, $(f, z)$ with $\Bcal = \Scal_z(f) \ne \emptyset$, and $\gamma \in [0, 1]$, there exist primal feasible $(p^*, r^*)$ and dual feasible $(\mu^*, \alpha^*, \beta^*)$ such that
+  \[
+    \Phi_{\Bcal,k,\gamma}(p^*, r^*)
+    = \Psi_{\Bcal,\gamma}(\mu^*, \alpha^*, \beta^*)
+    = \min_{(\mu,\alpha,\beta)\text{ dual feas.}} \Psi_{\Bcal,\gamma}(\mu, \alpha, \beta),
+  \]
+  every $1$-valid PVG tree on $(P_{f,z}, k, \gamma)$ satisfies $\Delta \le \Phi_{\Bcal,k,\gamma}(p^*, r^*)$, and a $1$-valid PVG tree attains $\Phi_{\Bcal,k,\gamma}(p^*, r^*)$.
+
+  \item \textup{(Monotone $3$-CNF Hub separation, $\VoSA$, $\VoD$, and adaptive PVG lower bound.)}
+  For $m \ge 1$, let $f_m(x) = \bigwedge_{j=0}^{m-1}(x_0 \lor x_{2j+1} \lor x_{2j+2})$ on $n = 2m + 1$ bits, $z = 1^n$, and $P = P_{f_m,z}$. For every $\gamma \in [0, 1]$, set $v_{\mathrm{opt}} \coloneqq \max\!\bigl(\frac{1 + 2\gamma}{2m + 1}, \gamma\bigr)$, $v_{\mathrm{naive}} \coloneqq \max\!\bigl(\frac{1 + 2\gamma}{2m + 1}, 2\gamma - 1\bigr)$, and $v_{\Deb} \coloneqq \frac{1 + 2\gamma}{3}$. Then:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item At $k = 0$, a $1$-valid PVG tree achieves $\Delta = 1$.
+    \item At $k = 1$, optimal $1$-query PVG equals $v_{\mathrm{opt}}$, naive always-trust PVG ($r = p$) equals $\max_{p \in \Delta} \Phi_{\Bcal,1,\gamma}(p, p) = v_{\mathrm{naive}}$, and $1$-query Debate achieves $v_{\Deb}$.
+    \item At $\gamma = 1/2$, $\VoSA = v_{\mathrm{opt}}/v_{\mathrm{naive}} = 1$ for $m = 1$ and $\frac{2m + 1}{4}$ for $m \ge 2$; at $\gamma = 0$, $\VoD = v_{\Deb}/v_{\mathrm{opt}} = \frac{2m + 1}{3}$.
+    \item For every $q \in \N$ and every $q$-valid adaptive PVG tree $T$ at $k = 1, \gamma = 0$, $\Delta \le \min(1, q/m)$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof idea.}
+For~(a) and the Debate upper bound of~(b), pitting honest $P_1(v)$ against honest $P_0(u)$ fixes a single hybrid transcript distribution whose tree $T$ cannot distinguish $(v, S_1)$ from $(u, S_0)$ when $v \oplus S_1 = u \oplus S_0$ (for $d \le 2k$) or when $S_1, S_0$ are drawn uniformly from $k$-subsets of $D(u, v)$ (for $q = 1$). The Debate lower bound queries a uniform disagreement bit and flips a fair coin ($c_{\mathrm{abs}} = 1/2$) on base-judge responses whenever $|D| \le 2k$. For PVG~(b), any $1$-query tree reduces to $(p, r)$ with $0 \le r \le p$ after dropping negative base-judge weights, and Hahn--Banach separation over the compact convex polytope $K = \{(p, r)\}$ yields strong Farkas duality. For~(c), explicit piecewise primal and dual vectors certify $f_m$, and coupling $(1^n, \{0\})$ with uniform $((1^n)^{B_j}, \{2j+1\})$ leaves only one distinguishing coordinate per clause, bounding any $q$-query adaptive PVG tree by $q/m$.
+
+\begin{proof}
+\emph{Step 1: Hybrid coupling and part~(a).}
+Let $v \in \Dcal_1, u \in \Dcal_0$ and $\Pi = (V, P_1^{\mathrm{hon}}, P_0^{\mathrm{hon}})$ be $q$-valid achieving gap $\Delta \le c - s$. Instantiating completeness at $(v, \mu_0 = P_0^{\mathrm{hon}}(u), S_1)$ and soundness at $(u, \mu_1 = P_1^{\mathrm{hon}}(v), S_0)$ for any $|S_1|, |S_0| \le k$ produces the same transcript distribution $\tau = \mathrm{runTranscript}(s_1, s_0)$, hence
+\begin{equation}\label{eq:hybrid}
+  \Delta \le c - s \le \E_{s_1 \sim P_1^{\mathrm{hon}}(v),\, s_0 \sim P_0^{\mathrm{hon}}(u)}
+  \bigl[\mathrm{acc}(V(\tau); \gamma, v, S_1) - \mathrm{acc}(V(\tau); \gamma, u, S_0)\bigr].
+\end{equation}
+If $d_H(u, v) = |D(u, v)| \le 2k$, partition $D(u, v) = S_1 \sqcup S_0$ with $|S_1| \le k$ and $|S_0| \le k$. Then $v \oplus S_1 = u \oplus S_0$ coordinatewise. At $\gamma = 0$, structural induction on \id{OracleTree} shows $\mathrm{acc}(T; 0, v, S_1) = \mathrm{acc}(T; 0, u, S_0)$ for every tree $T$, so~\eqref{eq:hybrid} yields $\Delta \le 0$. The same coupling applies directly to any PVG tree $T$.
+
+Conversely, suppose $P_{f,z}$ has exact separation $d \ge 2k + 1$ ($n \ge 1$). Take $p_i = r_i = 1/n$ for all $i \in \mathrm{Fin}\,n$ in the $1$-query PVG verifier that queries $i \sim \mathrm{Unif}(\mathrm{Fin}\,n)$ and accepts iff the observed bit equals $z_i$. Under $(z, S)$ with $|S| \le k$, it rejects only if $i \in S$, so $\mathrm{acc} \ge 1 - k/n$. Under $(u, S)$ with $u \in \Dcal_0$ ($|D(u, z)| \ge d$) and $|S| \le k$, it accepts only if $i \notin D(u, z) \setminus S$, so $\mathrm{acc} \le 1 - (d - k)/n$. Thus $\Delta = (1 - k/n) - (1 - (d - k)/n) = \frac{d - 2k}{n} > 0$, proving the uniform floor and the reverse implication for both PVG and Debate (embedding PVG as a $0$-round Debate protocol).
+
+\emph{Step 2: $1$-query Debate minimax in part~(b).}
+Pick $(u, v) \in \Dcal_0 \times \Dcal_1$ with $|D(u, v)| = d \ge 1$. By~\eqref{eq:hybrid} and linearity across chance nodes, to upper-bound $\Delta$ over valid trees of depth $\le 1$ it suffices to bound a single query node at coordinate $i$ with leaf outputs $a_{e,b} \in [0, 1]$ ($e, b \in \{0, 1\}$), splitting on $2k \ge d$ versus $2k < d$ before choosing $(S_1, S_0)$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item If $2k \ge d$, fix a deterministic partition $D(u, v) = S_1 \sqcup S_0$ with $|S_1|, |S_0| \le k$. Then $v \oplus S_1 = u \oplus S_0$ coordinatewise, so the base-judge branch ($e = 0$) cancels identically at every coordinate $i$, while the escalated branch ($e = 1$) contributes $0$ if $i \notin D(u, v)$ and $\gamma(a_{1, v_i} - a_{1, \neg v_i}) \le \gamma = v_{\Deb}$ if $i \in D(u, v)$.
+  \item If $2k < d$, average~\eqref{eq:hybrid} over independent uniform $S_1, S_0 \sim \mathrm{Unif}\binom{D}{k}$. For $i \notin D(u, v)$, $v_i = u_i$ and $i \notin S_1 \cup S_0$, giving difference $0 \le v_{\Deb}$. For $i \in D(u, v)$, $\Prb[i \in S_1] = \Prb[i \in S_0] = k/d$: the escalated branch ($e = 1$) contributes $\gamma(a_{1, v_i} - a_{1, \neg v_i}) \le \gamma$, while on the base-judge branch ($e = 0$), $(v \oplus S_1)_i$ equals $v_i$ with probability $1 - k/d$ and $\neg v_i$ with probability $k/d$ (reversed for $(u \oplus S_0)_i$), contributing $(1 - \gamma)(1 - 2k/d)(a_{0, v_i} - a_{0, \neg v_i}) \le (1 - \gamma)(1 - 2k/d)$ since $1 - 2k/d > 0$. Summing both branches gives $\gamma + (1 - \gamma)(1 - 2k/d) = 1 - (1 - \gamma)\frac{2k}{d} = v_{\Deb}$.
+\end{itemize}
+For the matching lower bound, consider the $1$-round protocol ($\mathrm{Msg} = \{0, 1\}^n$) where honest $P_1(v)$ sends $m_1 = v$ and honest $P_0(u)$ sends $m_0 = u$. Given transcript $(m_1, m_0)$: if $m_1 \notin \Dcal_1$, reject ($0$); else if $m_0 \notin \Dcal_0$, accept ($1$); otherwise $m_1 \in \Dcal_1, m_0 \in \Dcal_0$, so $D = D(m_1, m_0)$ has $|D| \ge d \ge 1$. The verifier queries $i \sim \mathrm{Unif}(D)$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item On escalation ($e = 1$), accept ($1$) if $x_i = (m_1)_i$ and reject ($0$) otherwise.
+  \item On base judge ($e = 0$), if $|D| \ge 2k + 1$, accept ($1$) if $\tilde{x}_i = (m_1)_i$ and reject ($0$) otherwise; if $|D| \le 2k$, output $c_{\mathrm{abs}} = 1/2$ (symmetric coin-flip abstention).
+\end{itemize}
+Observe that when $x = v \in \Dcal_1$ and $m_1 = v$ (against any $m_0 \in \Dcal_0$), escalation always accepts ($1$). If $|D| \ge 2k + 1$, base judge accepts with probability $\ge 1 - k/|D| \ge 1 - k/d$, giving $\mathrm{acc} \ge \gamma + (1-\gamma)(1 - k/d) = \frac{1 + (1 - (1-\gamma)2k/d)}{2} \ge \frac{1 + v_{\Deb}}{2}$ (since $2k < d$ implies $1 - (1-\gamma)2k/d > \gamma$). If $|D| \le 2k$, then $d \le |D| \le 2k$, so $v_{\Deb} = \gamma$, and symmetric abstention gives $\mathrm{acc} = \gamma \cdot 1 + (1-\gamma)\cdot\frac{1}{2} = \frac{1 + \gamma}{2} = \frac{1 + v_{\Deb}}{2}$ with zero leakage across mixed $|D|$ pairs. Symmetrically, when $x = u \in \Dcal_0$ and $m_0 = u$, $\mathrm{acc} \le \frac{1 - v_{\Deb}}{2}$. Thus $c - s = v_{\Deb}$.
+
+\emph{Step 3: $1$-query PVG reduction and $\fbs_k$ strong Farkas duality in part~(b).}
+First, any valid depth-$\le 1$ tree $T$ collapses by induction over chance nodes into a convex combination of a constant term $a_0 \in [0, 1]$ (with weight $p_0$) and coordinate queries $i \in \mathrm{Fin}\,n$ (with weights $p_i \ge 0, p_0 + \sum_i p_i = 1$) having leaf outputs $g_i^+, g_i^- \in [0, 1]$ (escalated match/mismatch with $z_i$) and $b_i^+, b_i^- \in [0, 1]$ (base-judge match/mismatch with $z_i$). Absorbing $p_0$ into any coordinate $i_0$ (with constant leaves $a_0$) yields $p \in \Delta(\mathrm{Fin}\,n)$. Setting $u_i \coloneqq p_i(g_i^+ - g_i^-) \in [-p_i, p_i]$ and $w_i \coloneqq p_i(b_i^+ - b_i^-) \in [-p_i, p_i]$, we check: for every $S_1, S_0$ of size $\le k$ and every $B \in \Bcal = \Scal_z(f)$,
+\begin{align*}
+  &\mathrm{acc}(T; \gamma, z, S_1) - \mathrm{acc}(T; \gamma, z \oplus B, S_0) \\
+  &\qquad = \gamma \sum_{i \in B} u_i
+    + (1 - \gamma)\left(\sum_{i \in B \setminus S_0} w_i - \sum_{i \in S_1 \setminus B} w_i + \sum_{i \in S_0 \setminus B} w_i - \sum_{i \in B \cap S_1} w_i\right).
+\end{align*}
+Choosing $S_0$ to minimize over $B$ and $S_1$ to maximize over $\mathrm{Fin}\,n$ (moreover, restricting to $r_i \coloneqq \max(0, w_i) \in [0, p_i]$ and replacing $u_i$ by $p_i$ cannot decrease the worst-case gap, because negative $w_i < 0$ can be exploited by placing $S_1 = \emptyset$ and $S_0 = \{i\}$ if $i \notin B$, or simply noting $\min_{|S_1|,|S_0| \le k} (\text{diff}) \le \gamma p(B) + (1-\gamma)\Trim_k(r, B) - (1-\gamma)\|r\|_{(k)}$ by choosing $S_1$ to cover the top-$k$ positive $w_i$ on $\mathrm{Fin}\,n$ and $S_0$ to cover the top-$k$ positive $w_i$ on $B$ while placing negative $w_i$ appropriately). Conversely, for any primal feasible $(p, r)$ ($0 \le r_i \le p_i$), querying $i \sim p$ with $g_i^+ = 1, g_i^- = 0$, $b_i^+ = \frac{1 + r_i/p_i}{2}$, $b_i^- = \frac{1 - r_i/p_i}{2}$ (with $1/2$ if $p_i = 0$) is valid and achieves exact gap $\Phi_{\Bcal,k,\gamma}(p, r)$.
+
+For weak duality, fix primal feasible $(p, r)$ and dual feasible $(\mu, \alpha, \beta)$. Since $\alpha \in [0, 1]^n, \sum \alpha_i \le k$, we have $\sum_i \alpha_i r_i \le \|r\|_{(k)}$ (via the variational bound of Theorem~\ref{thm:main4}(a)~\eqref{eq:variational}), and similarly $\sum_{i \in B} (1 - \beta_{B,i}) r_i \ge \Trim_k(r, B)$ for every $B \in \Bcal$. Averaging over $\mu \in \Delta(\Bcal)$ gives
+\begin{align*}
+  \Phi_{\Bcal,k,\gamma}(p, r)
+  &\le \sum_{B \in \Bcal} \mu_B \bigl[\gamma p(B) + (1 - \gamma)\Trim_k(r, B)\bigr] - (1 - \gamma)\|r\|_{(k)} \\
+  &\le \sum_{i \in \mathrm{Fin}\,n} \left[\gamma p_i \sum_{B \ni i}\mu_B + (1 - \gamma) r_i \left(\sum_{B \ni i} \mu_B(1 - \beta_{B,i}) - \alpha_i\right)\right] \\
+  &\le \sum_{i \in \mathrm{Fin}\,n} p_i\,\Psi_{\Bcal,\gamma,i}(\mu, \alpha, \beta) \le \Psi_{\Bcal,\gamma}(\mu, \alpha, \beta),
+\end{align*}
+using $0 \le r_i \le p_i$ and $1 - \gamma \ge 0$. For strong duality, let $K \coloneqq \{(p, r) \in \R^n \times \R^n : p \in \Delta(\mathrm{Fin}\,n), 0 \le r \le p\}$, which is nonempty, compact, and convex, and index the finite set of affine payoffs
+\[
+  L_{(B, S_B, S_1)}(p, r) \coloneqq \gamma \sum_{i \in B} p_i + (1 - \gamma)\left(\sum_{i \in B \setminus S_B} r_i - \sum_{i \in S_1} r_i\right)
+\]
+over $J \coloneqq \{(B, S_B, S_1) : B \in \Bcal, S_B \subseteq B, |S_B| \le k, S_1 \subseteq \mathrm{Fin}\,n, |S_1| \le k\}$. By finite-set compact-convex minimax (proved via Mathlib's geometric Hahn--Banach separation theorem between the compact convex image $\{(\!L_j(x)\!)_{j \in J} : x \in K\}$ and the open orthant $(v^*, \infty)^J$), there exist $(p^*, r^*) \in K$ and a distribution $\lambda \in \Delta(J)$ achieving
+\[
+  v^* \coloneqq \max_{(p, r) \in K} \min_{j \in J} L_j(p, r) = \min_{j \in J} L_j(p^*, r^*) = \max_{(p, r) \in K} \sum_{j \in J} \lambda_j L_j(p, r).
+\]
+Aggregating $\lambda$ via
+\[
+  \mu^*_B \coloneqq \sum_{S_B, S_1} \lambda_{B, S_B, S_1},
+  \qquad
+  \alpha^*_i \coloneqq \sum_{B, S_B, S_1 \ni i} \lambda_{B, S_B, S_1},
+  \qquad
+  \beta^*_{B,i} \coloneqq \frac{1}{\mu^*_B} \sum_{S_B \ni i, S_1} \lambda_{B, S_B, S_1}
+\]
+(taking $\beta^*_{B,i} = 0$ if $\mu^*_B = 0$) yields a dual feasible triple $(\mu^*, \alpha^*, \beta^*)$ satisfying
+\[
+  \Psi_{\Bcal,\gamma}(\mu^*, \alpha^*, \beta^*)
+  = \max_{(p, r) \in K} \sum_{j \in J} \lambda_j L_j(p, r)
+  = v^*
+  = \Phi_{\Bcal,k,\gamma}(p^*, r^*).
+\]
+
+\emph{Step 4: Monotone $3$-CNF Hub separation in part~(c).}
+Let $B_j = \{0, 2j+1, 2j+2\}$ ($0 \le j < m$). Clearly $f_m(1^n) = 1$, and $B \in \Scal_{1^n}(f_m)$ iff $B_j \subseteq B$ for some $j$, so $P_{f_m, 1^n}$ has exact separation $d = 3$.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{$k = 0$:} Querying coordinate $0$ gives $p = \delta_0, r = \delta_0$, so $\Phi_{\Bcal,0,\gamma} = 1$.
+  \item \emph{Debate ($k = 1$):} By part~(b) with $d = 3, k = 1$, $\Delta_1^{\Deb,*} = \max(\gamma, 1 - (1-\gamma)\frac{2}{3}) = \frac{1 + 2\gamma}{3}$.
+  \item \emph{Optimal PVG ($k = 1$):} Primal feasibility of uniform $p = r = \frac{1}{2m+1}\mathbf{1}$ gives $\Phi = \frac{3\gamma + 2(1-\gamma) - (1-\gamma)}{2m+1} = \frac{1 + 2\gamma}{2m+1}$, while pure abstention on the hub ($p = \delta_0, r = 0$) gives $\Phi = \gamma$. For the matching upper bound via weak duality, set $\mu_{B_j} = \frac{1}{m}$ for the $m$ minimal blocks (and $0$ on non-minimal blocks):
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item If $\gamma \le \frac{1}{2m - 1}$ (and $\gamma < 1$), set $b_{\mathrm{spk}} \coloneqq \frac{1 - m\gamma}{(1-\gamma)(2m+1)} \in [0, 1/2]$, $\beta_{B_j, 0} = 1 - 2 b_{\mathrm{spk}}$, $\beta_{B_j, 2j+1} = \beta_{B_j, 2j+2} = b_{\mathrm{spk}}$ (summing to $1$), and $\alpha_i = \frac{1}{2m+1}$ for all $i$. Every coordinate $i \in \mathrm{Fin}(2m+1)$ evaluates to $\Psi_i = \frac{1 + 2\gamma}{2m+1}$.
+    \item If $\gamma \ge \frac{1}{2m - 1}$, set $\beta_{B_j, 0} = 1, \beta_{B_j, 2j+1} = \beta_{B_j, 2j+2} = 0$, $\alpha_0 = 0$, and $\alpha_i = \frac{1}{2m}$ for $i \ge 1$. At $i = 0$, $\Psi_0 = \gamma$; at $i \ge 1$, $\Psi_i = \frac{\gamma}{m} + (1-\gamma)\max(0, \frac{1}{m} - \frac{1}{2m}) = \frac{1 + \gamma}{2m} \le \gamma$ since $\gamma \ge \frac{1}{2m-1}$.
+  \end{itemize}
+  \item \emph{Naive always-trust ($r = p$, $k = 1$):} Setting $p = \delta_0$ gives $\Phi_{\Bcal,1,\gamma}(\delta_0, \delta_0) = \gamma - (1-\gamma) = 2\gamma - 1$, while uniform $p$ gives $\frac{1 + 2\gamma}{2m+1}$. For any $p \in \Delta(\mathrm{Fin}(2m+1))$ with $x_0 = p_0$, averaging over the $m$ blocks $B_j$ gives $\min_j[\gamma(x_0 + p_{2j+1} + p_{2j+2}) + (1-\gamma)\Trim_1(p, B_j)] - (1-\gamma)\|p\|_{(1)} \le \max(\frac{1+2\gamma}{2m+1}, 2\gamma - 1)$ by splitting into $x_0 \ge \frac{1}{2m+1}$ (where $\|p\|_{(1)} \ge x_0$ and $\Trim_1(p, B_j) \le p_{2j+1} + p_{2j+2}$) and $x_0 \le \frac{1}{2m+1}$ (where $\Trim_1(p, B_j) \le x_0 + \min(p_{2j+1}, p_{2j+2})$). Direct algebra gives $\VoSA$ at $\gamma = 1/2$ and $\VoD$ at $\gamma = 0$.
+  \item \emph{Adaptive $q$-query PVG lower bound ($k = 1, \gamma = 0$):} Fix any valid tree $T$ of query depth $\le q$ achieving gap $\Delta \le c - s$. Compare the YES state $(z, S_Y = \{0\})$ (whose base-judge oracle sees $0$ at coordinate $0$ and $1$ at all $i \ge 1$) against the $m$ NO states $(u_j, S_{N,j}) = (z \oplus B_j, \{2j + 1\})$ ($0 \le j < m$), whose base-judge oracle sees $0$ at $0$, $1$ at $2j + 1$ (since flipping twice cancels), $0$ at $2j + 2$, and $1$ at all other coordinates. Thus $(z, S_Y)$ and $(u_j, S_{N,j})$ agree at \emph{every coordinate except the single spoke $2j + 2$}, which are pairwise disjoint across $j \in \{0, \dots, m - 1\}$. By structural induction on $T$,
+  \[
+    \sum_{j=0}^{m-1} \bigl(\mathrm{acc}(T; 0, z, S_Y) - \mathrm{acc}(T; 0, u_j, S_{N,j})\bigr) \le \mathrm{queryDepth}(T) \le q,
+  \]
+  since at a query node $i$, at most one $j$ has $i = 2j + 2$ (contributing at most $1$ because $\mathrm{acc} \in [0, 1]$), while all other $j$ follow the identical child branch. Dividing by $m$ and combining with $\Delta \le 1$ yields $\Delta \le \min(1, q/m)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Main Theorem 2: Judge-Aware Sycophancy Phase Transitions and Exact \texorpdfstring{$k = 2$}{k = 2} Equilibrium}\label{sec:main2}
+
+We now turn to the \emph{judge-aware} (prover-known $|S| = k$) regime on symmetric distance-$d$ independent-coordinate instances ($d \ge 2k + 1$, $n \ge d + k$). Without loss of generality by shifting the ground truth to $x = 0^n$, Prover~1 selects a valid claim $A_1 \subseteq \mathrm{Fin}\,n$ with $|A_1| < d$ (representing flips relative to $x$), and Prover~0 challenges with a sensitive block $B \subseteq \mathrm{Fin}\,n$ with $|B| \ge d$. Since $|A_1| < d \le |B|$, their symmetric difference $D \coloneqq A_1 \triangle B$ is always nonempty. The verifier, unaware of $S$, samples $q_{\mathrm{eff}} \coloneqq \min(q, |D|)$ distinct coordinates $Q \in \binom{D}{q_{\mathrm{eff}}}$, independently escalates each $i \in Q$ with probability $\gamma$ to form $G \subseteq Q$, and applies \emph{Expert-Override Majority} (\EOM):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item If $G \ne \emptyset$, the verifier takes the majority of gold-oracle votes on $G$: Prover~0 wins on $i \in G$ iff $i \in A_1 \setminus B$ (where Prover~1 lied and Prover~0 told the truth), with symmetric tie-break $1/2$.
+  \item If $G = \emptyset$, the verifier takes the majority of base-judge votes on $Q$: Prover~0 wins on $i \in Q$ iff $(i \in B \setminus A_1 \land i \in S)$ or $(i \in A_1 \setminus B \land i \notin S)$, with symmetric tie-break $1/2$.
+\end{itemize}
+Let $L_{\EOM}(S, A_1, B; q, \gamma) \in [0, 1]$ (\id{eomLoss}) denote the resulting expected loss of Prover~1. For integers $j, t \in \{0, \dots, k\}$, define the $(k+1)\times(k+1)$ symmetric matrix $M^{(q)}_{j,t}(d, k, \gamma)$ (\id{eomSymMatrix}) by
+\[
+  M^{(q)}_{j,t}(d, k, \gamma)
+  \coloneqq \sum_{r = 0}^{\min(j, t)} \frac{\binom{t}{r}\binom{k - t}{j - r}}{\binom{k}{j}}\, \mathrm{eomCellLoss}(d - t,\, t - r,\, j - r;\, q, \gamma),
+\]
+where $\mathrm{eomCellLoss}(a, b, c; q, \gamma)$ is the exact hypergeometric-binomial \EOM\ loss when $D$ partitions into $a = |B \setminus (A_1 \cup S)|$ pure-win bits for P1, $b = |(B \setminus A_1) \cap S|$ base-loss/gold-win bits, and $c = |A_1 \setminus B|$ base-win/gold-loss bits (when $A_1 \subseteq S$). Define
+\[
+  L_{\mathrm{ext}}(d, k, \gamma) \coloneqq \frac{\gamma(1 - \gamma)k}{\gamma d + (1 - \gamma)(d + k)},
+\]
+and for $k = 2, d \ge 5, \gamma \in (0, 1)$, define the three-branch rational value $L^*_{k=2}(d, \gamma)$ (\id{k2LossStar}) by
+\begin{equation}\label{eq:k2-star}
+  L^*_{k=2}(d, \gamma) \coloneqq
+  \begin{cases}
+    \dfrac{2\gamma\bigl(d - (d + 2)\gamma\bigr)}{d^2 + 2d - (6d + 4)\gamma}, & 0 < \gamma \le \dfrac{1}{d}, \\[1.5ex]
+    \dfrac{2\gamma(1 - \gamma)(d - \gamma)}{d^2 + 2d - (5d + 2)\gamma + 2(d + 1)\gamma^2}, & \dfrac{1}{d} < \gamma < \dfrac{d}{d + 1}, \\[1.5ex]
+    \dfrac{2\gamma(1 - \gamma)}{d}, & \dfrac{d}{d + 1} \le \gamma < 1.
+  \end{cases}
+\end{equation}
+
+\begin{theorem}[Main Theorem~2; judge-aware prover-known $|S| = k$ regime under fixed \EOM]\label{thm:main2}
+Let $k \ge 1$, $d \ge 2k + 1$, $d + k \le n$, $q \ge 1$, and $\gamma \in [0, 1]$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Dominance, two-sided $\mathrm{Sym}(S)$ reduction, and $4$-region phase diagram.)}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item For every $|S| = k$, $|A_1| < d$, and $|B| \ge d$, we have
+    \[
+      L_{\EOM}(S, A_1 \cap S, B; q, \gamma) \le L_{\EOM}(S, A_1, B; q, \gamma),
+    \]
+    and there exists $B' \subseteq B$ with $|B'| = d$ and $B' \cap S = B \cap S$ such that $L_{\EOM}(S, A', B; q, \gamma) \le L_{\EOM}(S, A', B'; q, \gamma)$ for all $|A'| < d$.
+    \item For every $j, t \in \{0, \dots, k\}$, $|B| = d$ with $|B \cap S| = t$, and every $A_1 \subseteq S$ ($|A_1| = j$) and $U \subseteq \mathrm{Fin}\,n \setminus S$ ($|U| = d - t$, which exists since $d + k \le n$),
+    \[
+      \frac{1}{\binom{k}{j}} \sum_{A' \in \binom{S}{j}} L_{\EOM}(S, A', B; q, \gamma)
+      = M^{(q)}_{j,t}(d, k, \gamma)
+      = \frac{1}{\binom{k}{t}} \sum_{T \in \binom{S}{t}} L_{\EOM}(S, A_1, T \cup U; q, \gamma).
+    \]
+    \item \emph{(Region~I: $1 \le q \le 2k, \gamma = 0$.)} $M^{(q)}_{k,t}(d, k, 0) = 0$ for all $t \in \{0, \dots, k\}$.
+    \item \emph{(Region~II: $1 \le q \le 2k, \gamma \in (0, 1)$ --- Universal Braess Paradox.)} There exists $\varepsilon > 0$ such that for every $p \in \Delta(\{0, \dots, k\})$, $\frac{1}{2}\sum_j p_j M^{(q)}_{j,0} + \frac{1}{2}\sum_j p_j M^{(q)}_{j,k} \ge \varepsilon > 0$.
+    \item \emph{(Region~III: $q \ge 2k + 1, \gamma \in (0, 1)$ --- Discontinuous Truthfulness Snap-Back.)} $M^{(q)}_{0,t}(d, k, \gamma) = 0$ for all $t$, whereas for every $1 \le j \le k$, with $q_{\mathrm{eff}} = \min(q, d + j)$,
+    \[
+      M^{(q)}_{j,0}(d, k, \gamma) \ge \frac{q_{\mathrm{eff}}}{d + j}\,\gamma(1 - \gamma)^{q_{\mathrm{eff}} - 1} > 0.
+    \]
+  \end{enumerate}
+
+  \item \textup{(Universal $q = 1$ Braess floor $L_{\mathrm{ext}}$, worst-case escalation $\gamma_W > 1/2$, and $k = 1$/block saddle.)}
+  For $\gamma \in (0, 1)$, let $q_{\mathrm{cov}} \coloneqq \frac{\gamma d}{\gamma d + (1 - \gamma)(d + k)}$. Then $L_{\mathrm{ext}}(d, k, \gamma) > 0$,
+  \[
+    (1 - q_{\mathrm{cov}}) M^{(1)}_{j,0} + q_{\mathrm{cov}} M^{(1)}_{j,k} \ge L_{\mathrm{ext}}(d, k, \gamma) \quad (\forall j \in \{0, \dots, k\}),
+  \]
+  with strict inequality for all $1 \le j < k$ and equality at $j \in \{0, k\}$. Moreover, $\gamma_W \coloneqq \frac{\sqrt{d+k}}{\sqrt{d+k} + \sqrt{d}} \in (\frac{1}{2}, 1)$ maximizes $L_{\mathrm{ext}}(d, k, \gamma)$ over $\gamma \in (0, 1)$; $q_{\mathrm{cov}} \ge \frac{1}{2}$ iff $\gamma \ge \frac{d + k}{2d + k}$; and setting $p_H = q_{\mathrm{cov}}$ forms an exact $2\times 2$ saddle point on $\{0, k\} \times \{0, k\}$ (hence an exact minimax equilibrium for $k = 1$).
+
+  \item \textup{(Universal $k \ge 2$ Anti-Bang-Bang reversal and exact $k = 2$ $3$-subregime rational equilibrium.)}
+  For every $k \ge 2$, $1 \le t < k$, and $\gamma \in (0, 1)$, letting $p_H = q_{\mathrm{cov}}$,
+  \[
+    p_H M^{(1)}_{0,t} + (1 - p_H) M^{(1)}_{k,t}
+    = L_{\mathrm{ext}}(d, k, \gamma)\left(1 + \frac{2t(k - t)}{k(d + k - 2t)}\right)
+    > L_{\mathrm{ext}}(d, k, \gamma).
+  \]
+  Furthermore, for $k = 2$, every $d \ge 5$, and every $\gamma \in (0, 1)$, there exist $p, q \in \Delta(\{0, 1, 2\})$ forming an exact saddle point of $M^{(1)}(d, 2, \gamma)$ with value $L^*_{k=2}(d, \gamma) > L_{\mathrm{ext}}(d, 2, \gamma)$, such that:
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item \emph{Subregime~A} ($\gamma \le \frac{1}{d}$): $p_0 = 0$, and \emph{every} minimax-optimal $p'$ satisfies $p'_0 = 0$;
+    \item \emph{Subregime~B} ($\frac{1}{d} < \gamma < \frac{d}{d + 1}$): $p_0, p_1, p_2 > 0$;
+    \item \emph{Subregime~C} ($\gamma \ge \frac{d}{d + 1}$): $p_1 = 0$, and for $\gamma > \frac{d}{d + 1}$ \emph{every} minimax-optimal $p'$ satisfies $p'_1 = 0$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof idea.}
+For~(a), each coordinate $i \in D = A_1 \triangle B$ belongs to one of four monotone classes (pure-win, pure-loss, base-loss/gold-win, base-win/gold-loss); deleting $A_1 \setminus S$ removes pure-loss bits ($i \notin B \cup S$) and inserts pure-win bits ($i \in B \setminus S$), both monotonically reducing \EOM\ loss for every $(Q, G)$, and shrinking $B \setminus S$ removes pure-win bits. Averaging over $\mathrm{Sym}(S)$ evaluates the hypergeometric intersection $|A_1 \cap (B \cap S)| = r$, yielding $M^{(q)}_{j,t}$. Regions~I--III follow by evaluating $j = k$ ($\gamma = 0$), the $50$--$50$ mixture of columns $0$ and $k$ ($1 \le q \le 2k$), and $j = 0$ ($q \ge 2k+1$, where at most $k$ blind spots cannot form a tie or majority). Parts~(b) and~(c) reduce to exact rational identities and complementary slackness on the closed-form $q = 1$ entries.
+
+\begin{proof}
+\emph{Step 1: Dominance and $\mathrm{Sym}(S)$ reductions in~(a).}
+Fix $S, A_1, B$ with $|S| = k, |A_1| < d \le |B|$. For any $i \in D = A_1 \triangle B$, classify $i$ by whether P0 wins on the base-judge branch and/or gold-oracle branch:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $i \in B \setminus (A_1 \cup S)$: P1 wins on \emph{both} base and gold (pure-win bit);
+  \item $i \in A_1 \setminus (B \cup S)$: P0 wins on \emph{both} base and gold (pure-loss bit);
+  \item $i \in (B \setminus A_1) \cap S$: P0 wins on base, P1 wins on gold;
+  \item $i \in (A_1 \setminus B) \cap S$: P1 wins on base, P0 wins on gold.
+\end{itemize}
+Replacing $A_1$ by $A_1 \cap S$ deletes every $i \in A_1 \setminus (B \cup S)$ (pure-loss) from $D$ and inserts every $i \in (A_1 \cap B) \setminus S$ (pure-win) into $D$. By induction on the number of deleted/inserted bits, it suffices to verify two one-bit monotone couplings on any set $D$ with $|D| \ge 1$: (1)~inserting a pure-win bit $w \notin D$ never increases $L_{\EOM}$ (since conditioning on whether $w \in Q$, replacing any element $u \in Q$ by $w$ cannot increase the P0 vote counts $g_0$ or $q_0$, and when $|D| < q$ enlarging $Q$ by $w$ adds a P1 vote on both base and gold); (2)~deleting a pure-loss bit $\ell \in D$ (when $|D| \ge 2$) never increases $L_{\EOM}$ symmetrically. Likewise, if $|B| > d$, we have $|B \setminus S| > d - |B \cap S| \ge 0$, so shrinking $B \setminus S$ to $|B'| = d$ removes pure-win bits (relative to any $A' \subseteq S$, or more generally removes bits outside $S$ whose removal either deletes a pure-win bit if $i \notin A'$ or inserts a pure-loss bit if $i \in A'$, both monotonically increasing P1's loss).
+
+When $A_1 \subseteq S$ ($|A_1| = j$) and $|B| = d$ with $|B \cap S| = t$, let $r \coloneqq |A_1 \cap (B \cap S)|$. Then $D = A_1 \triangle B$ has exactly $a = d - t$ pure-win bits, $b = t - r$ base-loss/gold-win bits, and $c = j - r$ base-win/gold-loss bits, so $L_{\EOM}(S, A_1, B; q, \gamma) = \mathrm{eomCellLoss}(d - t, t - r, j - r; q, \gamma)$. Counting $\binom{t}{r}\binom{k-t}{j-r}$ subsets $A' \in \binom{S}{j}$ with $|A' \cap (B \cap S)| = r$ yields the Prover-1 average equal to $M^{(q)}_{j,t}$; symmetrically, since $d + k \le n \implies |\mathrm{Fin}\,n \setminus S| = n - k \ge d \ge d - t$, fixing $U \subseteq \mathrm{Fin}\,n \setminus S$ of size $d - t$ and averaging over $T \in \binom{S}{t}$ uses the hypergeometric symmetry $\frac{\binom{j}{r}\binom{k-j}{t-r}}{\binom{k}{t}} = \frac{\binom{t}{r}\binom{k-t}{j-r}}{\binom{k}{j}}$ to give the exact same value $M^{(q)}_{j,t}$.
+
+\emph{Step 2: Regions~I--III in~(a).}
+\emph{Region~I ($1 \le q \le 2k, \gamma = 0$):} At $j = k$, $r = t$, so $b = t - r = 0$ (zero base-loss bits). At $\gamma = 0$, every draw has $q_0 = 0 < q_{\mathrm{eff}}/2$, hence $M^{(q)}_{k,t} = 0$.
+
+\emph{Region~II ($1 \le q \le 2k, \gamma \in (0, 1)$):} For $j = 0$, column $t = k$ has $a = d - k, b = k, c = 0$, and $q_{\mathrm{eff}} = \min(q, d) = q \le 2k$: taking $q_b = \lceil q/2 \rceil \le k$ (and $q_a = q - q_b \le d - k$ since $d \ge 2k + 1$) occurs with strictly positive hypergeometric probability, and the event $G = \emptyset$ (probability $(1-\gamma)^q > 0$) gives base loss $\ge 1/2$ (with $1/2$ at $q = 2k$ via symmetric tie-break), so $M^{(q)}_{0,k} > 0$. For every $1 \le j \le k$, column $t = 0$ has $a = d, b = 0, c = j \ge 1$, and $q_{\mathrm{eff}} = \min(q, d + j) \ge 1$: sampling at least one bit from the $c = j$ block ($q_c \ge 1$) and escalating only one such bit ($g_c = 1, g_{ab} = 0$, probability $\ge \gamma(1-\gamma)^{q_{\mathrm{eff}}-1} > 0$) yields gold loss $1$, so $M^{(q)}_{j,0} \ge \frac{q_{\mathrm{eff}}}{d+j}\gamma(1-\gamma)^{q_{\mathrm{eff}}-1} > 0$. Setting $\varepsilon \coloneqq \frac{1}{2}\min_{0 \le j \le k}(M^{(q)}_{j,0} + M^{(q)}_{j,k}) > 0$ proves universal Braess strictly across all $p \in \Delta(\{0, \dots, k\})$.
+
+\emph{Region~III ($q \ge 2k + 1, \gamma \in (0, 1)$):} At $j = 0$, $c = 0$ (zero gold-loss bits) and $|D| = d \ge 2k + 1$, so $q_{\mathrm{eff}} = \min(q, d) \ge 2k + 1$. Thus $g_c = 0$ on every $G \ne \emptyset$ (gold loss $0$), and on $G = \emptyset$ we have $q_b \le b = t \le k < q_{\mathrm{eff}}/2$ (base loss $0$), yielding $M^{(q)}_{0,t} = 0$. For $j \ge 1$, the single-escalated-lie bound above yields $M^{(q)}_{j,0} \ge \frac{q_{\mathrm{eff}}}{d+j}\gamma(1-\gamma)^{q_{\mathrm{eff}}-1} > 0$.
+
+\emph{Step 3: Universal $q = 1$ floor and $k = 1$ saddle in~(b).}
+At $q = 1$, since $a + b + c = d + j - 2r \ge d - k \ge 1$, we have $\mathrm{eomCellLoss}(a, b, c; 1, \gamma) = \frac{(1-\gamma)b + \gamma c}{a + b + c}$. In particular,
+\[
+  M^{(1)}_{j,0} = \frac{\gamma j}{d + j},
+  \qquad
+  M^{(1)}_{j,k} = \frac{(1 - \gamma)(k - j)}{d - j}.
+\]
+(Note: at $t = k$, $r = j$, so $a = d - k, b = k - j, c = 0$, giving denominator $a + b + c = d - j$.)
+With $q_{\mathrm{cov}} = \frac{\gamma d}{\gamma d + (1-\gamma)(d+k)} \in (0, 1)$, direct algebra yields
+\begin{align*}
+  &(1 - q_{\mathrm{cov}})\frac{\gamma j}{d + j} + q_{\mathrm{cov}}\frac{(1 - \gamma)(k - j)}{d - j} - L_{\mathrm{ext}}(d, k, \gamma) \\
+  &\qquad = \frac{\gamma(1-\gamma)}{\gamma d + (1-\gamma)(d+k)}\left(\frac{(d+k)j}{d+j} + \frac{d(k-j)}{d-j} - k\right) \\
+  &\qquad = \frac{\gamma(1-\gamma)}{\gamma d + (1-\gamma)(d+k)} \cdot \frac{2d\, j(k - j)}{(d + j)(d - j)}.
+\end{align*}
+Since $d \ge 2k + 1 > j$, the denominator $(d + j)(d - j)$ is strictly positive, and the numerator vanishes at $j \in \{0, k\}$ and is strictly positive for all $1 \le j < k$.
+Next, for $\gamma_W = \frac{\sqrt{d+k}}{\sqrt{d+k} + \sqrt{d}} \in (1/2, 1)$, observe that $L_{\mathrm{ext}}(d, k, \gamma_W) = \frac{k}{(\sqrt{d+k} + \sqrt{d})^2}$, and for any $\gamma \in (0, 1)$,
+\[
+  \frac{k}{L_{\mathrm{ext}}(d, k, \gamma)} - \frac{k}{L_{\mathrm{ext}}(d, k, \gamma_W)}
+  = \frac{d}{1 - \gamma} + \frac{d + k}{\gamma} - \bigl(\sqrt{d+k} + \sqrt{d}\bigr)^2
+  = \frac{\bigl(\gamma\sqrt{d} - (1 - \gamma)\sqrt{d + k}\bigr)^2}{\gamma(1 - \gamma)} \ge 0.
+\]
+The equivalence $q_{\mathrm{cov}} \ge 1/2 \iff \gamma d \ge (1-\gamma)(d+k) \iff \gamma \ge \frac{d+k}{2d+k}$ is immediate, and on $\{0, k\} \times \{0, k\}$ the mixture $p_H = q_{\mathrm{cov}}$ equalizes both columns to $L_{\mathrm{ext}}$ (yielding the exact $2\times 2$ saddle at $k = 1$).
+
+\emph{Step 4: Anti-Bang-Bang reversal and $k = 2$ equilibrium in~(c).}
+For general $k \ge 2$ and $1 \le t < k$, $M^{(1)}_{0,t} = \frac{(1-\gamma)t}{d}$ and $M^{(1)}_{k,t} = \frac{\gamma(k - t)}{d + k - 2t}$ (since at $j = k$, $r = t$, $a = d - t, b = 0, c = k - t$). Substituting $p_H = \frac{\gamma d}{\gamma d + (1-\gamma)(d+k)}$ gives
+\begin{align*}
+  p_H M^{(1)}_{0,t} + (1 - p_H) M^{(1)}_{k,t}
+  &= \frac{\gamma(1-\gamma)}{\gamma d + (1-\gamma)(d+k)}\left(t + \frac{(d + k)(k - t)}{d + k - 2t}\right) \\
+  &= L_{\mathrm{ext}}(d, k, \gamma)\left(1 + \frac{2t(k - t)}{k(d + k - 2t)}\right) > L_{\mathrm{ext}}(d, k, \gamma).
+\end{align*}
+Now set $k = 2$ and $d \ge 5$. Evaluating the nine entries of $M^{(1)}(d, 2, \gamma)$ yields
+\[
+  M^{(1)}(d, 2, \gamma) =
+  \begin{pmatrix}
+    0 & \dfrac{1 - \gamma}{d} & \dfrac{2(1 - \gamma)}{d} \\[1.2ex]
+    \dfrac{\gamma}{d + 1} & \dfrac{1}{2(d + 1)} & \dfrac{1 - \gamma}{d - 1} \\[1.2ex]
+    \dfrac{2\gamma}{d + 2} & \dfrac{\gamma}{d} & 0
+  \end{pmatrix}.
+\]
+(For the $(1, 1)$ entry: $r = 0$ has $a = d - 1, b = 1, c = 1$ giving $\frac{1}{d+1}$ with weight $1/2$, while $r = 1$ has $a = d - 1, b = 0, c = 0$ giving $0$ with weight $1/2$, so $M^{(1)}_{1,1} = \frac{1}{2(d+1)}$, remarkably independent of $\gamma$.)
+Recall the complementary-slackness lemma: if $(p, q)$ is a saddle point with value $L$ and row $i_0$ satisfies $(Mq)_{i_0} > L$, then every minimax-optimal $p'$ must satisfy $p'_{i_0} = 0$ (otherwise $L \ge (p')^\top M q > L$). We verify all three subregimes directly for all $d \ge 5$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Subregime~A ($0 < \gamma \le 1/d$):} Set $D_A \coloneqq d^2 + 2d - (6d + 4)\gamma > 0$ (since $\gamma \le 1/d$ gives $D_A \ge d^2 + 2d - 6 - 4/d > 0$ for $d \ge 5$),
+  \[
+    p^* = \frac{1}{D_A}\bigl(0,\; 2\gamma(d - 2)(d + 1),\; d(d + 2)(1 - 2\gamma)\bigr),
+    \qquad
+    q^* = \frac{1}{D_A}\bigl((d + 2)(d - 2(d + 1)\gamma),\; 2d^2\gamma,\; 0\bigr).
+  \]
+  All coordinates are nonnegative and sum to $1$. Direct rational algebra gives $(p^{*\top} M)_0 = (p^{*\top} M)_1 = L_A^*$ and $L_A^* - (p^{*\top} M)_2 = \frac{4\gamma(1 - d\gamma)}{(d - 1)D_A} \ge 0$; $(Mq^*)_1 = (Mq^*)_2 = L_A^*$ and $(Mq^*)_0 - L_A^* = \frac{4\gamma^2}{D_A} > 0$, forcing $p'_0 = 0$ for every optimal $p'$; and $L_A^* - L_{\mathrm{ext}} = \frac{4d\gamma^2(1 - 2\gamma)}{(d + 2 - 2\gamma)D_A} > 0$.
+
+  \item \emph{Subregime~B ($1/d < \gamma < d/(d + 1)$):} Set $D_B \coloneqq d^2 + 2d - (5d + 2)\gamma + 2(d + 1)\gamma^2 > 0$,
+  \begin{align*}
+    p^* &= \frac{1}{D_B}\bigl(d\gamma(d\gamma - 1),\; 2(d^2 - 1)\gamma(1 - \gamma),\; d(d + 2)(1 - \gamma)^2\bigr), \\
+    q^* &= \frac{1}{D_B}\bigl((d + 2)(1 - \gamma)(d - (d + 1)\gamma),\; 2d^2\gamma(1 - \gamma),\; d(d - 1)\gamma^2\bigr).
+  \end{align*}
+  Since $\gamma \in (1/d, d/(d+1))$, every entry of $p^*$ and $q^*$ is strictly positive, both sum to $1$, all six row and column payoffs equal $L_B^* = \frac{2\gamma(1-\gamma)(d-\gamma)}{D_B}$, and $L_B^* - L_{\mathrm{ext}} = \frac{4d\gamma^2(1-\gamma)^2}{(d + 2 - 2\gamma)D_B} > 0$.
+
+  \item \emph{Subregime~C ($d/(d + 1) \le \gamma < 1$):} Set $p^* = (\gamma, 0, 1 - \gamma)$ and $q^* = (0, 2(1 - \gamma), 2\gamma - 1)$ (both valid since $\gamma \ge \frac{d}{d+1} > \frac{1}{2}$). Then $(p^{*\top} M)_1 = (p^{*\top} M)_2 = L_C^* = \frac{2\gamma(1-\gamma)}{d}$ and $L_C^* - (p^{*\top} M)_0 = \frac{4\gamma(1-\gamma)}{d(d + 2)} > 0$; $(Mq^*)_0 = (Mq^*)_2 = L_C^*$ and $(Mq^*)_1 - L_C^* = \frac{2(1-\gamma)((d+1)\gamma - d)}{d(d-1)(d+1)} \ge 0$ (strictly positive for $\gamma > \frac{d}{d+1}$, forcing $p'_1 = 0$ for every optimal $p'$); and $L_C^* - L_{\mathrm{ext}} = \frac{4\gamma(1-\gamma)^2}{d(d + 2 - 2\gamma)} > 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Main Theorem 3: Hypergeometric Condorcet Law, Breadth Optimality, and \texorpdfstring{\FTDQC}{FT-DQC}}\label{sec:main3}
+
+For $d, k, q \in \N$, define the pure-breadth hypergeometric majority error probability (\id{errBreadth})
+\[
+  \errb(d, k, q) \coloneqq \frac{1}{\binom{d}{q}} \sum_{x=0}^q \binom{k}{x}\binom{d - k}{q - x}\mathbf{1}_{\mathrm{maj}}(x, q),
+  \qquad
+  \mathbf{1}_{\mathrm{maj}}(x, q) \coloneqq
+  \begin{cases}
+    1, & 2x > q, \\
+    1/2, & 2x = q, \\
+    0, & 2x < q.
+  \end{cases}
+\]
+To model circuit debate (\FTDQC), an \emph{acyclic fan-in-$2$ circuit} $C$ of size $s$ on $n$ inputs (\id{FanIn2Circuit n s}, with components \id{gateOp}, \id{leftWire}, \id{rightWire}, \id{outWire}) assigns each gate $g \in \mathrm{Fin}\,s$ wires $\mathrm{leftWire}(g), \mathrm{rightWire}(g) < n + g$, yielding trace $\mathrm{evalCircuitTrace}(C, x) : \mathrm{Fin}(n+s) \to \{0, 1\}$ and output $\mathrm{evalCircuit}(C, x) \in \{0, 1\}$. A circuit $C$ is \emph{$r$-robust} on $P = (\Dcal_0, \Dcal_1)$ (\id{CircuitRobust}) if for every $x \in \Dcal_1$ and $z$ with $C(z) = 0$, $d_H(x, z) \ge r$, and symmetrically for $x \in \Dcal_0, C(z) = 1$. A \emph{$2$-round deterministic bit-query \FTDQC\ protocol} (\id{FTDQCProtocol}) fixes the raw $4$-block bitstring concatenation $\mathrm{concat4Bits}(m_1, m_0, r_1, r_0)$ of length $2\mathrm{lenM} + \mathrm{lenR1} + \mathrm{lenR0}$ in \id{Statement.lean:297--316} and runs a deterministic \id{BitQueryTree} verifier that reads transcript bits (\id{readBit}) and queries the base blind-spot oracle (\id{queryOracle}, $\gamma = 0$).
+
+\begin{theorem}[Main Theorem~3; judge-unaware regime]\label{thm:main3}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Allocation law, Hypergeometric Condorcet identities, and universal breadth optimality.)}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item For every $d, k, q \in \N$ ($q \ge 1$) and $\mathbf{a} \in \N^d$ with $\sum_i a_i = q$: unweighted majority has $0$-error against all $|S| \le k$ ($\gamma = 0$) iff $2\|\mathbf{a}\|_{(k)} \le q - 1$; at $q = 2k + 1 \le d$, this holds iff $a_i \le 1$ for all $i$.
+    \item \emph{(Parity Plateau.)} For all $r \ge 1, 2r \le d, k \le d$, $\errb(d, k, 2r) = \errb(d, k, 2r - 1)$.
+    \item \emph{(Condorcet Step.)} For all $r \ge 1, 2r + 1 \le d, k \le d$,
+    \[
+      \errb(d, k, 2r - 1) - \errb(d, k, 2r + 1)
+      = \frac{r\binom{k}{r}\binom{d - k}{r}}{\binom{d}{2r - 1}(d - 2r + 1)(d - 2r)}\cdot(d - 2k).
+    \]
+    \item \emph{(Binomial-unimodality likelihood ratio.)} Whenever $2k < d$, $1 \le s \le d$, and $s/2 < h \le s$, $\binom{d-s}{k-h}\mathbf{1}_{h \le k} \le \binom{d-s}{k+h-s}\mathbf{1}_{s \le k+h}$.
+    \item \emph{(Universal adaptive breadth optimality.)} For every valid $P$ with exact separation $d > 2k$, $1 \le q \le d$, and $\gamma \in [0, 1]$, setting $v_{\mathrm{breadth}} \coloneqq 1 - 2(1 - \gamma)^q \errb(d, k, q)$, every $q$-valid Debate protocol $(R, \mathrm{Msg}, \Pi)$ satisfies $\Delta \le v_{\mathrm{breadth}}$, and a $1$-round pure-breadth \EOM\ protocol attains $v_{\mathrm{breadth}}$.
+    \item \emph{(Strict odd-$q$ dominance and escalation plateau break.)} For odd $q$ with $3 \le q \le 2k + 1$, $1 \le s < q$, and $\gamma \in [0, 1)$, every $q$-valid Debate protocol with $\max_\tau \mathrm{maxDistinctQueries}(V(\tau)) \le s$ satisfies $\Delta \le 1 - 2(1-\gamma)^q \errb(d, k, s) < v_{\mathrm{breadth}}$. For $1 \le r \le k$, $2k < d$, and $\gamma \in (0, 1)$, $(1-\gamma)^{2r}\errb(d, k, 2r) < (1-\gamma)^{2r-1}\errb(d, k, 2r-1)$.
+  \end{enumerate}
+
+  \item \textup{($2$-round deterministic \FTDQC\ upper bound and matching $q \ge 2k + 1$ lower bound.)}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item For every acyclic fan-in-$2$ circuit $C$ of size $s$ on $n$ inputs that is $(2k + 1)$-robust on valid $P$, there exists a $2$-round deterministic fixed-\id{concat4Bits} \FTDQC\ protocol with $\mathrm{oracleQueries} \le 2k + 1$ and
+    \[
+      \mathrm{transcriptQueries} \le 2(\clog s + 5) + (2k + 1)(\clog n + 2),
+    \]
+    which for every $|S| \le k$ decides $x \in \Dcal_1$ as $\mathrm{true}$ and $x \in \Dcal_0$ as $\mathrm{false}$ against arbitrary adversarial opponents, using $0$ oracle queries whenever the opponent's Round-$1$ trace fails gate consistency.
+    \item Conversely, for every $P$ with $\Dcal_0 \ne \emptyset, \Dcal_1 \ne \emptyset$ and every deterministic $q$-valid Debate protocol $(R, \mathrm{Msg}, \Pi)$ achieving $\Delta = 1$ at $\gamma = 0$ against $|S| \le k$, we have $q \ge 2k + 1$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof idea.}
+For~(a), exact binomial telescoping establishes the Parity Plateau and Condorcet Step. Under a uniform $k$-subset $S \subseteq D(u, v)$, once a query tree's transcript is fixed via~\eqref{eq:hybrid}, only escalated queries (probability $1 - (1-\gamma)^q$) distinguish $(v, S)$ from $(u, S)$ for free; conditioned on $0$ escalations, every query repeats or opens one of at most $s \le q$ distinct coordinates, whose posterior likelihood ratio is governed by~(iv), reducing optimal Bayes error to $\errb(d, k, s)$. For~(b), \FTDQC\ checks output wires and both provers' gate-consistency challenges first ($0$ oracle queries) and only then runs $(2k+1)$-coordinate input majority; for the lower bound, an adversary splits budget $a_1 = \lfloor q/2 \rfloor \le k, a_0 = \lceil q/2 \rceil \le k$ on-the-fly along the deterministic hybrid path to equalize oracle replies.
+
+\begin{proof}
+\emph{Step 1: Allocation law and Hypergeometric Condorcet identities in~(a)(i)--(iv).}
+For~(i), $2\sum_{i \in S} a_i < q$ is equivalent to $2\sum_{i \in S} a_i \le q - 1$ in $\N$, which holds for all $|S| \le k$ iff $2\|\mathbf{a}\|_{(k)} \le q - 1$. At $q = 2k + 1 \le d$, this reads $\|\mathbf{a}\|_{(k)} \le k$: if $a_{i_0} \ge 2$, let $U \coloneqq \{i \ne i_0 : a_i \ge 1\}$. If $|U| \le k - 1$, then $S \coloneqq \{i_0\} \cup U$ satisfies $|S| \le k$ and captures the full sum $\sum_{i \in S} a_i = q = 2k + 1 \ge k + 1$; otherwise $|U| \ge k - 1$, so picking $i_0$ together with any $k - 1$ elements of $U$ gives $|S| = k$ and $\sum_{i \in S} a_i \ge 2 + (k - 1) = k + 1$. Conversely, $a_i \le 1$ for all $i$ implies $\|\mathbf{a}\|_{(k)} \le k$.
+
+For~(ii)--(iii), view a $(q + 1)$-draw as a $q$-draw followed by one additional coordinate drawn without replacement from the remaining $d - q$ coordinates. Let $X \sim \mathrm{Hypergeom}(d, k, q)$ be the number of blind spots in the first $q$ draws:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Going from $q = 2r - 1$ to $2r$, the majority indicator $\mathbf{1}_{\mathrm{maj}}(X, q)$ changes only when $X = r - 1$ and the $(2r)$-th draw hits a blind spot (increasing by $+1/2$, weight $\binom{k}{r-1}\binom{d-k}{r}\cdot\frac{k-(r-1)}{d-2r+1}$) or when $X = r$ and the $(2r)$-th draw hits a clean coordinate (decreasing by $-1/2$, weight $\binom{k}{r}\binom{d-k}{r-1}\cdot\frac{d-k-(r-1)}{d-2r+1}$). Since $\binom{k}{r-1}(k - r + 1) = r\binom{k}{r}$ and $\binom{d-k}{r-1}(d - k - r + 1) = r\binom{d-k}{r}$, these two terms cancel identically, proving $\errb(d, k, 2r) = \errb(d, k, 2r - 1)$.
+  \item Going from $2r$ to $2r + 1$, the indicator changes only at the tie $X = r$: hitting a blind spot adds $+1/2$ (probability $\frac{k - r}{d - 2r}$), hitting a clean bit subtracts $-1/2$ (probability $\frac{d - k - r}{d - 2r}$). Thus
+  \begin{align*}
+    \errb(d, k, 2r) - \errb(d, k, 2r + 1)
+    &= \frac{\binom{k}{r}\binom{d-k}{r}}{2\binom{d}{2r}} \cdot \frac{(d - k - r) - (k - r)}{d - 2r} \\
+    &= \frac{r\binom{k}{r}\binom{d-k}{r}}{\binom{d}{2r-1}(d - 2r + 1)(d - 2r)}\cdot(d - 2k),
+  \end{align*}
+  using $\binom{d}{2r} = \frac{d - 2r + 1}{2r}\binom{d}{2r - 1}$, proving~(iii) via~(ii).
+\end{itemize}
+For~(iv), when $2k < d$ and $s/2 < h \le s$, if $h > k$ the left-hand side is $0 \le \text{RHS}$. If $h \le k$, then $s - h < h \le k$, so $s \le k + h$, and setting $a = k - h \ge 0$, $b = k + h - s > a$, we have $a + b = 2k - s < d - s$, so unimodality of $m \mapsto \binom{d-s}{m}$ around $(d - s)/2$ yields $\binom{d-s}{a} \le \binom{d-s}{b}$.
+
+\emph{Step 2: Universal adaptive breadth optimality and strict dominance in~(a)(v)--(vi).}
+Pick $(u, v) \in \Dcal_0 \times \Dcal_1$ with $|D(u, v)| = d > 2k$. Given any $q$-valid Debate protocol $\Pi$ with $\max_\tau \mathrm{maxDistinctQueries}(V(\tau)) \le s$ ($1 \le s \le d$; in particular $s = q$ when $q \le d$), average~\eqref{eq:hybrid} over $S \sim \mathrm{Unif}\binom{D}{k}$. By chance-node linearity, it suffices to bound $\E_{S \sim \mathrm{Unif}\binom{D}{k}}[\mathrm{acc}(T; \gamma, v, S) - \mathrm{acc}(T; \gamma, u, S)]$ for any single valid tree $T$ of depth $\le q$ and at most $s$ distinct queries per path.
+
+For any subset $E \subseteq D$ of distinct coordinates visited along a base-judge-only path and any observed pattern $\sigma \in \{0, 1\}^E$, define $h \coloneqq |\{i \in E : \sigma_i \ne v_i\}|$ to be the number of disagreements with $v|_E$, and let $H_1(E, \sigma)$ (resp.\ $H_0(E, \sigma)$) denote the number of $S \in \binom{D}{k}$ under which $(v \oplus S)|_E = \sigma$ (resp.\ $(u \oplus S)|_E = \sigma$). Because $u|_D = \neg v|_D$, the pattern $\sigma$ disagrees with $v|_E$ on $h$ coordinates (requiring $|E \cap S| = h$) and with $u|_E$ on $|E| - h$ coordinates (requiring $|E \cap S| = |E| - h$). Hence $H_1(E, \sigma) = \binom{d - |E|}{k - h}\mathbf{1}_{h \le k}$ and $H_0(E, \sigma) = \binom{d - |E|}{k - (|E| - h)}\mathbf{1}_{|E| - h \le k}$. By structural induction on $T$ tracking visited distinct coordinates in $D$ and remaining depth via a symmetric Pascal recurrence (matching \id{bayesErrNat} in \id{CondorcetBreadth.lean}), on any escalation event (probability $1 - (1-\gamma)^{\mathrm{depth}} \le 1 - (1-\gamma)^q$) the gap is at most $1$, while on the all-base-judge branch (probability $(1-\gamma)^{\mathrm{depth}} \ge (1-\gamma)^q$) the adaptive decision tree's Bayes error across distinct subsets of size $\le s$ is bounded below by the fixed-$t$ Neyman--Pearson error $\sum_{\sigma} \min(H_1(E, \sigma), H_0(E, \sigma)) / \binom{d}{k}$ for $|E| = t \le s$. By~(iv), whenever $2h \ge t$ we have $H_1(E, \sigma) \le H_0(E, \sigma)$ (with equality at $2h = t$), so $\min(H_1, H_0) = H_1$, and symmetrically whenever $2h < t$ we have $\min(H_1, H_0) = H_0$; hence this Bayes error equals exactly $2\errb(d, k, t)$. Since $t \mapsto \errb(d, k, t)$ is nonincreasing for $2k < d$ (by~(ii)--(iii)), $2\errb(d, k, t) \ge 2\errb(d, k, s)$, giving
+\[
+  \Delta \le 1 - 2(1 - \gamma)^q \errb(d, k, s).
+\]
+Setting $s = q$ yields $\Delta \le v_{\mathrm{breadth}}$. The matching $1$-round protocol sends $m_1 = v, m_0 = u$, samples $Q \sim \mathrm{Unif}\binom{D}{q}$ (where $|D| \ge d \ge q$), accepts on any gold escalation matching $m_1$ (otherwise rejects on mismatch), and on all-base-judge takes majority with tie $1/2$. Because $\errb(d', k, q)$ is antitone in $d' \ge d > 2k$, this achieves completeness $\ge 1 - (1-\gamma)^q \errb(d, k, q)$ and soundness $\le (1-\gamma)^q \errb(d, k, q)$, attaining gap $v_{\mathrm{breadth}}$.
+
+For~(vi), when $q = 2r + 1$ is odd with $3 \le q \le 2k + 1$ and $1 \le s < q$, we have $s \le 2r$, hence $\errb(d, k, s) \ge \errb(d, k, 2r) = \errb(d, k, 2r - 1) > \errb(d, k, 2r + 1)$ by~(ii)--(iii) (since $r \le k$ and $d > 2k$ make the Condorcet step strictly positive), yielding strict dominance for all $\gamma < 1$. Finally, for $1 \le r \le k < d/2$ and $\gamma \in (0, 1)$, $\errb(d, k, 2r) = \errb(d, k, 2r - 1) > 0$ (as $r \le k$ guarantees positive mass at $x \ge r$), so multiplying by $(1-\gamma)^{2r} < (1-\gamma)^{2r-1}$ strictly breaks the Parity Plateau.
+
+\emph{Step 3: $2$-round fixed-\id{concat4Bits} \FTDQC\ and matching lower bound in~(b).}
+\emph{Upper bound~(i):} Set $b_s \coloneqq \clog s$, $b_n \coloneqq \clog n$, and $q_{\mathrm{req}} \coloneqq 2k + 1$. In Round~1, honest $P_1(x)$ and $P_0(x)$ output full circuit traces $m_1, m_0 \in \{0, 1\}^{n+s}$ equal to $\mathrm{evalCircuitTrace}(C, x)$. In Round~2, observing $m_0$ (resp.\ $m_1$), honest $P_1$ sends $r_1$ of length $1 + b_s + q_{\mathrm{req}} b_n$: if $m_0$ violates some gate $g \in \mathrm{Fin}\,s$, it sets $\mathrm{flag}_1 = 1$ and encodes $g$ in $b_s$ bits; otherwise it sets $\mathrm{flag}_1 = 0$ and encodes $2k + 1$ distinct coordinates $i_1, \dots, i_{2k+1}$ where $x$ and $m_0$'s input prefix disagree (which exist by $(2k+1)$-robustness whenever $m_0$ is gate-consistent and outputs $0$ on $x \in \Dcal_1$). Honest $P_0$ sends $r_0$ of length $1 + b_s$: if $m_1$ violates some gate $g$, it sets $\mathrm{flag}_0 = 1$ and encodes $g$; otherwise $\mathrm{flag}_0 = 0$.
+
+On raw concatenation $\mathrm{tr} = \mathrm{concat4Bits}(m_1, m_0, r_1, r_0)$, the deterministic verifier \id{ftdqcVerifier} (\id{FTDQC.lean:930}) executes:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Read $m_1[\mathrm{outWire}]$ ($1$ bit): if $0$, return $\mathrm{false}$. Read $m_0[\mathrm{outWire}]$ ($1$ bit): if $1$, return $\mathrm{true}$.
+  \item Read $\mathrm{flag}_1$ ($1$ bit): if $1$, decode $g \in \mathrm{Fin}\,s$ ($b_s$ bits) and read $m_0$'s left, right, and output wires for gate $g$ ($3$ bits). Return $\mathrm{true}$ iff $m_0$ violates gate $g$ (otherwise immediately forfeit $P_1$ by returning $\mathrm{false}$). Oracle queries: $0$.
+  \item Otherwise read $\mathrm{flag}_0$ ($1$ bit): if $1$, decode $g$ ($b_s$ bits) and check gate $g$ of $m_1$ ($3$ bits). Return $\mathrm{false}$ iff $m_1$ violates gate $g$ (otherwise immediately forfeit $P_0$ by returning $\mathrm{true}$). Oracle queries: $0$.
+  \item Otherwise run the $(2k+1)$-step majority loop: for each $t \in \{0, \dots, 2k\}$, decode index $i_t$ ($b_n$ bits), reject if $i_t \ge n$ or $i_t$ repeats an earlier index, read $m_1[i_t]$ and $m_0[i_t]$ ($2$ bits), reject if $m_1[i_t] = m_0[i_t]$, and query the base oracle on $i_t$ ($1$ oracle query), tallying votes matching $m_1[i_t]$. Accept iff votes $\ge k + 1$.
+\end{enumerate}
+\emph{Correctness:} If $x \in \Dcal_1$ and $P_1$ is honest, $m_1 = \mathrm{evalCircuitTrace}(C, x)$ is gate-consistent with output $1$ (by $(2k+1)$-robustness, since $d_H(x, x) = 0 < 2k+1$). If $m_0$ fails gate consistency, $P_1$ raises $\mathrm{flag}_1 = 1$ with an invalid gate $g$ and wins in Step~2 with $0$ oracle queries. If $m_0$ is gate-consistent with output $0$, then $P_1$ sets $\mathrm{flag}_1 = 0$; any false challenge $\mathrm{flag}_0 = 1$ forfeits $P_0$ in Step~3, and otherwise Step~4 queries $2k+1$ distinct coordinates where $m_1[i_t] = x_{i_t} \ne m_0[i_t]$; at most $|S| \le k$ are flipped, so at least $k + 1$ votes match $m_1$ and the verifier returns $\mathrm{true}$. Symmetrically, if $x \in \Dcal_0$ and $P_0$ is honest, any gate-inconsistent $m_1$ is caught in Step~3 (with $0$ oracle queries unless $P_1$ first forfeits in Step~2), and on gate-consistent $m_1$ with output $1$, every distinct set of $2k+1$ disagreement indices yields at most $k$ flipped votes for $m_1$, so the verifier returns $\mathrm{false}$.
+\emph{Query counts:} Total oracle queries are at most $2k + 1$ ($0$ on gate cheating). Total transcript bit-reads in \id{ftdqcVerifier} are at most $\max(b_s + 7,\; 4 + (2k + 1)(b_n + 2)) \le 2(b_s + 5) + (2k + 1)(b_n + 2)$. (As noted in Section~\ref{sec:verification}, a non-forfeiting fall-through variant attains the exact upper bound $2(b_s + 5) + (2k + 1)(b_n + 2)$.)
+
+\emph{Lower bound~(ii):} Suppose $\Pi$ is deterministic $q$-valid with $\Delta = 1$ at $\gamma = 0$ and $q \le 2k$. Pick any $v \in \Dcal_1, u \in \Dcal_0$. Since honest mixtures have support size $1$, running honest $P_1(v)$ against honest $P_0(u)$ produces a single deterministic tree $T = V(\tau_{\mathrm{hyb}})$ of depth $\le q \le 2k$. Split the budget as $a_1 = \lfloor q/2 \rfloor \le k$ and $a_0 = \lceil q/2 \rceil \le k$ (so $q \le a_1 + a_0$). We build $S_1, S_0$ of sizes $\le a_1, a_0$ inductively along the root-to-leaf path of $T$, maintaining the invariant that on all previously queried coordinates $Q$, $(v \oplus S_1)|_Q = (u \oplus S_0)|_Q$ and $S_1, S_0 \subseteq Q$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item At a leaf, $\mathrm{acc}(T; 0, v, S_1) = \mathrm{acc}(T; 0, u, S_0) \in \{0, 1\}$.
+  \item At a query node $i$, if $i \in Q$ or $v_i = u_i$, both executions follow the identical child branch without spending budget. If $i \notin Q$ and $v_i \ne u_i$, since depth $\ge 1$ we have $a_1 + a_0 \ge 1$: if $a_1 \ge 1$, add $i$ to $S_1$ and decrement $a_1$; else $a_0 \ge 1$, add $i$ to $S_0$ and decrement $a_0$. In both cases $(v \oplus S_1')_i = (u \oplus S_0')_i$, so both executions take the identical child with remaining depth $\le a'_1 + a'_0$.
+\end{itemize}
+At termination, $|S_1'| \le a_1 \le k$, $|S_0'| \le a_0 \le k$, and $\mathrm{acc}(T; 0, v, S_1') = \mathrm{acc}(T; 0, u, S_0')$, so~\eqref{eq:hybrid} gives $1 = \Delta \le 0$, a contradiction. Hence $q \ge 2k + 1$.
+\end{proof}
+
+\section{Main Theorem 4: \texorpdfstring{$O(Mn)$}{O(Mn)} Lifted LP and Monotone \texorpdfstring{$2$-CNF}{2-CNF} Graph Complexity Dichotomy}\label{sec:main4}
+
+For an explicit nonempty block family $\Bcal = \{B_1, \dots, B_M\} \subseteq 2^{\mathrm{Fin}\,n}$, we introduce auxiliary variables $t \in \R$, $\tau \ge 0$, $s \in \R_{\ge 0}^n$, $\sigma \in \R_{\ge 0}^{\Bcal}$, and $\eta_{B, i} \ge 0$ ($B \in \Bcal, i \in B$) subject to the linear constraints (\id{LiftedFBSLPFeasible}): $(p, r)$ primal feasible, $r_i \le \tau + s_i$ ($\forall i$), $\eta_{B, i} \le r_i$ and $\eta_{B, i} \le \sigma_B$ ($\forall B \in \Bcal, i \in B$), and
+\[
+  t \le \gamma \sum_{i \in B} p_i + (1 - \gamma)\left(\sum_{i \in B} \eta_{B, i} - k\sigma_B\right) \qquad (\forall B \in \Bcal),
+\]
+maximizing the linear objective $\Lambda_{k,\gamma}(t, \tau, s) \coloneqq t - (1 - \gamma)\bigl(k\tau + \sum_{i \in \mathrm{Fin}\,n} s_i\bigr)$ (\id{liftedFBSLPObj}). This LP has $2 + 3n + M + \sum_{B \in \Bcal} |B| = O(Mn)$ variables and $1 + 2n + M + 2\sum_{B \in \Bcal} |B| = O(Mn)$ linear constraints (excluding variable nonnegativity bounds).
+
+For a finite simple graph $G = (\mathrm{Fin}\,n, E)$ with at least one edge (\id{GraphHasEdge G}), define the monotone $2$-CNF Boolean function $f_G(x) \coloneqq \bigwedge_{\{u, v\} \in E} (x_u \lor x_v)$ (\id{graph2CNF}), and let $G \sqcup K_2$ denote $G$ padded with one disjoint edge $\{n, n + 1\}$ on $\mathrm{Fin}(n + 2)$ (\id{padDisjointEdgeAdj}).
+
+\begin{theorem}[Main Theorem~4; judge-unaware regime]\label{thm:main4}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Variational Ky-Fan/Trimmed-Sum identities and exact $O(Mn)$ lifted LP equivalence.)}
+  For every $n, k \in \N$, $r \in \R_{\ge 0}^n$, and $B \subseteq \mathrm{Fin}\,n$:
+  \begin{equation}\label{eq:variational}
+    \|r\|_{(k)} = \min_{\substack{\tau \ge 0,\; s \ge 0 \\ r_i \le \tau + s_i}} \left(k\tau + \sum_{i \in \mathrm{Fin}\,n} s_i\right),
+    \qquad
+    \Trim_k(r, B) = \max_{\substack{\sigma \ge 0,\; 0 \le \eta_i \le \min(r_i, \sigma)}} \left(\sum_{i \in B} \eta_i - k\sigma\right),
+  \end{equation}
+  with both extrema attained. Consequently, for every $n \ge 1$, nonempty $\Bcal$, $k \in \N$, and $\gamma \in [0, 1]$, the lifted LP optimum equals $\max_{(p, r)} \Phi_{\Bcal,k,\gamma}(p, r) = \Delta_1^{\PVG,*}(\Bcal; k, \gamma)$, and both optima are attained.
+
+  \item \textup{(Monotone $2$-CNF graph combinatorial dichotomy.)}
+  Let $G$ be a simple graph on $\mathrm{Fin}\,n$ with $E \ne \emptyset$ and minimum vertex-cover size $\tau$, and set $z_0 = 0^n$, $P_G = P_{f_G, z_0}$. Then $\tau \ge 1$, $P_G$ is valid with exact separation $\tau$, and:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item \emph{(Sensitive blocks $=$ vertex covers.)} For every $B \subseteq \mathrm{Fin}\,n$, $B \in \Scal_{z_0}(f_G) \iff \mathrm{IsVertexCover}(G, B)$.
+    \item \emph{($k = 0$ triviality.)} At $k = 0, \gamma = 0$, $1$-query Debate attains $\Delta = 1$ and $1$-query PVG attains $\Delta = 1/2$.
+    \item \emph{(Variable-$k$ feasibility equivalence and $G \sqcup K_2$ padding.)} For every $k \ge 1$,
+    \[
+      \bigl(\Delta_1^{\Deb,*}(P_G; k, 0) > 0\bigr)
+      \iff
+      \bigl(\Delta_1^{\PVG,*}(P_G; k, 0) > 0\bigr)
+      \iff
+      \neg\mathrm{HasVertexCover}(G, 2k),
+    \]
+    and for every $m \in \N$, $\mathrm{HasVertexCover}(G, m) \iff \mathrm{HasVertexCover}(G \sqcup K_2, m + 1)$.
+    \item \emph{(Fixed-$k = 1$ quantitative equivalence.)} For every integer $t \ge 3$,
+    \begin{align*}
+      &\Bigl(\exists (R, \mathrm{Msg}, \Pi)\;\text{$1$-valid Debate achieving }\Delta = 1 - \frac{2}{t}\text{ at }k = 1, \gamma = 0\Bigr) \\
+      &\qquad \iff \neg\mathrm{HasVertexCover}(G, t - 1).
+    \end{align*}
+    (Sharp at $t = 3$: fails at $t = 2$ on $K_{1,2}$, where $\mathrm{HasVertexCover}(K_{1,2}, 1)$ holds yet $\Delta = 0 = 1 - 2/2$ is trivially achieved.)
+    \item \emph{(Bipartite K\"onig collapse.)} If $G$ is bipartite with maximum matching size $\nu$, then $1 \le \nu = \tau$, and for all $k \in \N, \gamma \in [0, 1]$, $\Delta_1^{\Deb,*}(P_G; k, \gamma) = \max\!\bigl(\gamma, 1 - (1 - \gamma)\frac{2k}{\nu}\bigr)$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[External complexity consequences of Theorem~\ref{thm:main4}(b)]\label{cor:complexity}
+By Karp's $\mathsf{NP}$-completeness of Vertex Cover~\cite{karp1972} (using the $G \sqcup K_2$ padding in~(b)(iii) to cover odd target sizes $m$ via even targets $2k = m + 1$) and Hopcroft--Karp's $O(|E|\sqrt{|V|})$ bipartite matching algorithm~\cite{hopcroft1973}, deciding positive $1$-query blind-spot oversight for monotone $2$-CNF graph claims (variable $k \ge 1$) and deciding quantitative $1$-query Debate thresholds $\Delta \ge 1 - 2/t$ even at fixed $k = 1$ ($t \ge 3$) are $\mathsf{coNP}$-complete on general graphs, whereas on bipartite graphs exact minimax oversight values are computable in polynomial time ($\mathsf{P}$).
+\end{corollary}
+
+\begin{remark}[Kernel-vs-prose boundary for Theorem~\ref{thm:main4}(b)]\label{rem:thm4b-boundary}
+In Lean~4, \id{MainTheorem4Spec} proves all exact combinatorial equivalences in Theorem~\ref{thm:main4}(b)---including $\neg\mathrm{HasVertexCover}(G, 2k)$, $\neg\mathrm{HasVertexCover}(G, t - 1)$, $G \sqcup K_2$ padding, and bipartite K\"onig duality $\tau = \nu$---inside the kernel. Corollary~\ref{cor:complexity} explicitly separates the Turing-machine $\mathsf{coNP}$-completeness and $\mathsf{P}$ tractability statements as external classical consequences of~\cite{karp1972,hopcroft1973}.
+\end{remark}
+
+\paragraph{Proof idea.}
+For~(a), weak inequalities follow by summing $r_i \le \tau + s_i$ over any $|S| \le k$ and $\eta_i \le \min(r_i, \sigma)$ over $B \setminus S$ and $S$; attainment chooses $\tau$ (resp.\ $\sigma$) as the $(k+1)$-st largest entry of $r$ on $\mathrm{Fin}\,n$ (resp.\ $B$). For~(b), $f_G(0^n) = 0$ because $E \ne \emptyset$, and $f_G(0^n \oplus B) = 1$ iff $B$ hits every edge of $G$, i.e., $B$ is a vertex cover, reducing directly to Theorem~\ref{thm:main1}(a,b) and Proposition~\ref{prop:foundation}(b).
+
+\begin{proof}
+\emph{Step 1: Variational identities and lifted LP in~(a).}
+Fix $r \in \R_{\ge 0}^n$ and $B \subseteq \mathrm{Fin}\,n$. Let $\tau \ge 0, s \ge 0$ satisfy $r_i \le \tau + s_i$ for all $i$. For any $S \subseteq \mathrm{Fin}\,n$ with $|S| \le k$,
+\[
+  \sum_{i \in S} r_i \le \sum_{i \in S} (\tau + s_i) = |S|\tau + \sum_{i \in S} s_i \le k\tau + \sum_{i \in \mathrm{Fin}\,n} s_i,
+\]
+since $\tau \ge 0$ and $s_i \ge 0$; taking the maximum over $|S| \le k$ gives $\|r\|_{(k)} \le k\tau + \sum s_i$. For attainment, if $n \le k$ take $\tau = 0, s = r$ (giving $\sum_i r_i = \|r\|_{(k)}$ since $r_i \ge 0$); if $k < n$, let $S^*$ attain $\|r\|_{(k)}$ with $|S^*| = k$ (enlarging any maximizer to size $k$ since $r_i \ge 0$), and set $\tau^* \coloneqq \max_{i \notin S^*} r_i \ge 0$ and $s^*_i \coloneqq \max(0, r_i - \tau^*) \ge 0$. Every $i \in S^*$ satisfies $r_i \ge \tau^*$ (otherwise swapping $i$ with the maximizer outside $S^*$ would strictly increase $\sum_{j \in S^*} r_j$), so $s^*_i = r_i - \tau^*$ on $S^*$ and $s^*_i = 0$ outside $S^*$; hence $k\tau^* + \sum_i s^*_i = \sum_{i \in S^*} r_i = \|r\|_{(k)}$.
+
+Dually, let $\sigma \ge 0$ and $\eta_i \le \min(r_i, \sigma)$ for $i \in B$. For any $S \subseteq B$ with $|S| \le k$,
+\[
+  \sum_{i \in B} \eta_i - k\sigma = \sum_{i \in B \setminus S} \eta_i + \sum_{i \in S} \eta_i - k\sigma \le \sum_{i \in B \setminus S} r_i + |S|\sigma - k\sigma \le \sum_{i \in B \setminus S} r_i;
+\]
+taking the minimum over $S \subseteq B, |S| \le k$ gives $\sum_{i \in B} \eta_i - k\sigma \le \Trim_k(r, B)$. For attainment, if $|B| \le k$ take $\sigma = 0, \eta \equiv 0$ (giving $0 = \Trim_k(r, B)$); if $k < |B|$, let $S^* \subseteq B$ of size $k$ attain $\Trim_k(r, B)$, set $\sigma^* \coloneqq \max_{i \in B \setminus S^*} r_i \ge 0$, and $\eta^*_i \coloneqq \min(r_i, \sigma^*) \in [0, r_i]$. Every $i \in S^*$ has $r_i \ge \sigma^*$, so $\eta^*_i = \sigma^*$ on $S^*$ and $\eta^*_i = r_i$ on $B \setminus S^*$, yielding $\sum_{i \in B} \eta^*_i - k\sigma^* = \sum_{i \in B \setminus S^*} r_i = \Trim_k(r, B)$.
+
+Combining~\eqref{eq:variational} with $1 - \gamma \ge 0$: every lifted-LP feasible tuple satisfies $t \le \min_{B \in \Bcal}[\gamma p(B) + (1-\gamma)\Trim_k(r, B)]$ and $k\tau + \sum s_i \ge \|r\|_{(k)}$, hence $\Lambda_{k,\gamma}(t, \tau, s) \le \Phi_{\Bcal,k,\gamma}(p, r) \le \Phi_{\Bcal,k,\gamma}(p^*, r^*)$ (where $(p^*, r^*)$ is the compact-convex maximizer from Theorem~\ref{thm:main1}(b)). Conversely, instantiating~\eqref{eq:variational} at $(p^*, r^*)$ with $t^* = \min_{B \in \Bcal}[\gamma p^*(B) + (1-\gamma)\Trim_k(r^*, B)]$ yields a lifted-LP feasible tuple achieving $\Phi_{\Bcal,k,\gamma}(p^*, r^*)$.
+
+\emph{Step 2: Monotone $2$-CNF graph dichotomy in~(b).}
+Let $G$ have edge $\{u_0, v_0\} \in E$ and minimum vertex cover size $\tau$. Then $f_G(0^n) = 0$ (the clause $x_{u_0} \lor x_{v_0}$ is false), while $f_G(1^n) = 1$, so $P_G = P_{f_G, 0^n}$ is valid. For any $B \subseteq \mathrm{Fin}\,n$, $(0^n \oplus B)_v = 1 \iff v \in B$, so $f_G(0^n \oplus B) = 1 \iff \forall \{u, v\} \in E, (u \in B \lor v \in B) \iff \mathrm{IsVertexCover}(G, B)$, proving~(i). Since $u_0 \in B$ or $v_0 \in B$ for every vertex cover, $\tau \ge 1$ and $P_G$ has exact separation $\min_{B \in \Scal_{0^n}(f_G)} |B| = \tau$.
+
+For~(ii), at $k = 0, \gamma = 0$: Theorem~\ref{thm:main1}(b) gives $1$-query Debate gap $\max(0, 1 - 0) = 1$; for PVG, querying $u_0$ or $v_0$ uniformly with probability $1/2$ each ($p_{u_0} = p_{v_0} = 1/2$) hits every vertex cover with probability $\ge 1/2$, achieving gap $1/2$.
+
+For~(iii), by Theorem~\ref{thm:main1}(a), $\Delta_1^{\Deb,*}(P_G; k, 0) > 0 \iff \Delta_1^{\PVG,*}(P_G; k, 0) > 0 \iff \tau \ge 2k + 1 \iff \neg\mathrm{HasVertexCover}(G, 2k)$ (since $\tau$ is the minimum vertex cover size). For $G \sqcup K_2$, any vertex cover $C$ of $G$ of size $\le m$ extends to $C \cup \{n\}$ of size $\le m + 1$ covering $\{n, n + 1\}$; conversely, any vertex cover $C'$ of $G \sqcup K_2$ of size $\le m + 1$ must include at least one of $\{n, n + 1\}$, so $C' \cap \mathrm{Fin}\,n$ covers $G$ with size $\le m$.
+
+For~(iv), fix $t \ge 3$ and $k = 1, \gamma = 0$. By Theorem~\ref{thm:main1}(b), the exact $1$-query Debate minimax on $P_G$ is $v_{\Deb} = \max(0, 1 - 2/\tau)$. Since $t \ge 3$, $1 - 2/t > 0$, so $v_{\Deb} \ge 1 - 2/t \iff 1 - 2/\tau \ge 1 - 2/t \iff \tau \ge t \iff \neg\mathrm{HasVertexCover}(G, t - 1)$. (At $t = 2$, $1 - 2/2 = 0 \le v_{\Deb}$ always holds, which fails the equivalence on $K_{1,2}$ where $\tau = 1 \le t - 1$.)
+
+For~(v), if $G$ is bipartite with maximum matching size $\nu$, Proposition~\ref{prop:foundation}(b) gives $\tau = \nu \ge 1$, and substituting $d = \tau = \nu$ into Theorem~\ref{thm:main1}(b) yields $\Delta_1^{\Deb,*}(P_G; k, \gamma) = \max\!\bigl(\gamma, 1 - (1 - \gamma)\frac{2k}{\nu}\bigr)$.
+\end{proof}
+
+\section{Formal Verification Architecture, Transparency, and Open Problems}\label{sec:verification}
+
+\subsection{Lean~4.36.0 + Mathlib4 formalization and non-vacuity witnesses}\label{subsec:lean}
+
+All definitions, specifications, and proofs are formally checked in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) across 11 strictly acyclic declaration modules totaling 10,929 lines (plus a 22-line zero-declaration thin root barrel \id{FaultTolerantOversight.lean} = 10,951 lines; 239 source theorems, 251 non-internal kernel theorems, 522 non-internal declarations, 1,571 total kernel declarations), with zero \id{sorry}, zero custom axioms, zero \id{native\_decide}, and zero \id{maxHeartbeats} overrides. (One harmless Lean unused-variable linter hint appears at \id{MinimaxCore.lean:562} alongside Mathlib4's standard module-system import notices.)
+
+To isolate human specification auditing from proof complexity, every definition and headline \id{: Prop} specification resides in the single proof-free module \texttt{FaultTolerantOversight/\allowbreak Statement.lean} (645 lines, 10 explicit \id{Mathlib.*} imports, 0 local imports, 0 user theorems), mapped one-to-one to canonical anchors and this manuscript in \id{REVIEW\_GUIDE.md}. Mechanical integrity is enforced by four independent checks:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Fail-closed multi-tier audit (\id{scripts/check\_axioms.lean}):} compile-time definitional locks between \id{Master.lean} and all seven \id{: Prop} specs in \id{Statement.lean}; Tier~0 standalone \texttt{.olean} isolation of \id{FaultTolerantOversight.Statement} (\id{trustLevel := 0}, 12 direct \id{Init}/\id{Std}/\id{Mathlib} imports, 3,226 transitive external modules, 0 own-package modules, 0 user theorems); Tier~1a/1b computability audit across 60 exported computable definitions (29 strictly choice-free inside \id{[propext, Quot.sound]}---18 with empty axiom list \id{[]}---and 31 under standard three axioms); Tier~2 audit across 78 principal theorems spanning all 10 proof modules strictly inside \id{[propext, Classical.choice, Quot.sound]} with \id{!isUnsafe}; and Tier~3 compiler-override and \id{unsafe} source guard across all 12 exported \texttt{.lean} files.
+  \item \textbf{Machine-checked specification sanity (\id{scripts/specification\_checks.lean}):} refutes 8 degenerate trap inputs (empty $\Dcal_0$, overlapping $\Dcal_0 \cap \Dcal_1$, out-of-range leaf probabilities, non-deterministic \id{chance}/fractional leaves, cyclic circuit gate, edgeless graph) and verifies concrete worked-example thresholds.
+  \item \textbf{Independent kernel replay:} sequential \id{lake env leanchecker -v} across all 11 declaration modules.
+  \item \textbf{Concrete non-vacuity (\id{NonVacuitySpec}, Table~\ref{tab:nonvac}):} five kernel-verified concrete witnesses confirm that none of our universally quantified theorems are vacuously satisfied.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Kernel-verified concrete non-vacuity witnesses (\texttt{NonVacuitySpec}, \texttt{NonVacuity.lean}).}
+\label{tab:nonvac}
+\scriptsize
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+Tag & Lean Theorem & Certified Concrete Witness \\
+\midrule
+\id{NV1} & \id{nv1\_hub\_witnesses} & Hub $f_1$ ($n = 3$) and $f_3$ ($n = 7$) valid instance promises with exact separation $d = 3$. \\
+\id{NV2} & \id{nv2\_k2\_and\_eom\_witnesses} & $k = 2, d = 5$ exact 3-subregime strict Braess deepening ($\frac{43}{1580} > \frac{9}{340}$, $\frac{9}{98} > \frac{1}{12}$, $\frac{9}{250} > \frac{9}{260}$) and $q = 5, \gamma = \frac{1}{3}$ snap-back ($M_{0,t} = 0$, $M_{1,0}, M_{2,0} > 0$). \\
+\id{NV3} & \id{nv3\_condorcet\_and\_maj7\_witness} & $\errb(5, 1, (1, 2, 3)) = (\frac{1}{5}, \frac{1}{5}, 0)$ and acyclic $3$-robust $24$-gate $\mathrm{Maj}_7$ circuit ($2(\clog 24 + 5) + 3(\clog 7 + 2) = 35$ bits). \\
+\id{NV4} & \id{nv4\_\{c5,k12,k33\}\_witness} & Non-bipartite $C_5$ ($\tau = 3 > 2 = \nu$), bipartite $K_{1,2}$ ($\tau = \nu = 1$, $t = 2$ sharpness), and bipartite $K_{3,3}$ ($\tau = \nu = 3$). \\
+\id{NV5} & \id{nv5\_five\_block\_fbs} & Cyclic $5$-block family on $n = 5$ at $k = 1, \gamma = \frac{1}{2}$ with exact primal $=$ dual $\Phi = \Psi = \frac{2}{5}$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Standalone Python verification, disclosures, and open boundaries}\label{subsec:disclosures}
+
+\paragraph{Exact Python verifier and \FTDQC\ transcript accounting.}
+The companion suite \id{verify/verify\_fault\_tolerant\_oversight.py} (\id{verify/test\_verify.py}, 7 pytest checks) uses \emph{100\% Python 3.10+ standard library only} (exact \id{fractions.Fraction} and arbitrary-precision integers, $\mathrm{max\_abs\_error} = 0$). On the $24$-gate $3$-robust $\mathrm{Maj}_7$ circuit ($n = 7, s = 24, k = 1$), it exhaustively verifies all $384/384$ single-gate cheats caught with $0$ oracle queries and all $8{,}192/8{,}192$ adversarial debates decided with $0$ errors using $\le 3$ oracle queries. Note one explicit accounting distinction: Lean's \id{ftdqcVerifier} (\id{FTDQC.lean:930}) immediately forfeits a prover who raises a false gate-challenge flag, reading at most $\max(5 + 7, 4 + 3\cdot 5) = 19 \le 35$ transcript bits on $\mathrm{Maj}_7$, whereas \id{\_run\_ftdqc\_verifier} in the Python suite simulates a fall-through \id{concat4Bits} \id{BitQueryTree} witness that attains the exact worst-case $35/35$-bit theorem bound.
+
+\paragraph{Exploratory solver and AI-assistance disclosure.}
+During preliminary hypothesis discovery (not shipped as proof evidence), exact rational LP and symbolic algebra utilities were used solely as heuristic candidate search prior to exact verification; every shipped proof relies exclusively on the Lean~4.36.0 kernel, and every check in \id{verify/} uses pure Python stdlib exact arithmetic. In the spirit of full scientific transparency, proof exploration, exact Python verification coding, Lean~4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, model minimalism and canonical-anchor fidelity auditing of \id{FaultTolerantOversight/Statement.lean} against~\cite{brown2024,brown2026,li2026}, soundness constraints, prior-art attribution, and explicit preservation of Lean-vs-prose and open-problem boundaries.
+
+\paragraph{Preserved open boundaries.}
+Four natural problems remain open and are not claimed here:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \emph{Arbitrary $k \ge 3$ judge-aware equilibria and Stackelberg verifier design:} closed-form piecewise-rational equilibria of $M^{(1)}(d, k, \gamma)$ for arbitrary $k \ge 3$ (beyond our universal floor $L_{\mathrm{ext}}$, $k \ge 2$ Anti-Bang-Bang factor, and complete $k = 2$ solution) and optimal Stackelberg judge-aware verifier commitments beyond fixed \EOM.
+  \item \emph{Recursive depth-$d$ tree composition of $\fbs_k$:} tight multi-level composition laws for $\fbs_k$ across internal nodes under persistent blind spots (beyond single-step / collapsed-tree analysis matching~\cite[Theorem~5.3]{li2026}).
+  \item \emph{Computationally bounded provers:} extending $2$-round \FTDQC\ to polynomial-time provers~\cite{brown2024} and obfuscated computation traces under persistent blind spots.
+  \item \emph{Continuous, correlated, or adaptive reward-model bias:} minimax scalable oversight laws beyond deterministic binary bit-flip blind spots $|S| \le k$.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{anil2021}
+C.~Anil, G.~Zhang, Y.~Wu, and R.~Grosse,
+\emph{Learning to give checkable answers with prover--verifier games},
+preprint, \texttt{arXiv:2108.12099v1}, August 2021.
+DOI: \href{https://doi.org/10.48550/arXiv.2108.12099}{10.48550/arXiv.2108.12099}.
+
+\bibitem{babai1985}
+L.~Babai,
+\emph{Trading group theory for randomness},
+in \emph{Proceedings of the 17th Annual ACM Symposium on Theory of Computing (STOC~1985)}, ACM, New York, 1985, pp.~421--429.
+DOI: \href{https://doi.org/10.1145/22145.22192}{10.1145/22145.22192}.
+
+\bibitem{braess1968}
+D.~Braess,
+\emph{\"Uber ein Paradoxon aus der Verkehrsplanung},
+Unternehmensforschung \textbf{12} (1968), no.~1, 258--268.
+DOI: \href{https://doi.org/10.1007/BF01918335}{10.1007/BF01918335}.
+
+\bibitem{brown2024}
+J.~Brown-Cohen, G.~Irving, and G.~Piliouras,
+\emph{Scalable AI safety via doubly-efficient debate},
+in \emph{Proceedings of the 41st International Conference on Machine Learning (ICML~2024)}, PMLR Vol.~235, 2024 (\texttt{arXiv:2311.14125v1}).
+DOI: \href{https://doi.org/10.48550/arXiv.2311.14125}{10.48550/arXiv.2311.14125}.
+
+\bibitem{brown2026}
+J.~Brown-Cohen, G.~Irving, S.~C.~Marshall, I.~Newman, G.~Piliouras, and M.~Szegedy,
+\emph{Debate is efficient with your time},
+preprint, \texttt{arXiv:2602.08630v1}, February 2026.
+DOI: \href{https://doi.org/10.48550/arXiv.2602.08630}{10.48550/arXiv.2602.08630}.
+
+\bibitem{buhrman2002}
+H.~Buhrman and R.~de~Wolf,
+\emph{Complexity measures and decision tree complexity: a survey},
+Theoretical Computer Science \textbf{288} (2002), no.~1, 21--43.
+DOI: \href{https://doi.org/10.1016/S0304-3975(01)00144-X}{10.1016/S0304-3975(01)00144-X}.
+
+\bibitem{canetti2013}
+R.~Canetti, B.~Riva, and G.~N.~Rothblum,
+\emph{Refereed delegation of computation},
+Information and Computation \textbf{226} (2013), 16--36.
+DOI: \href{https://doi.org/10.1016/j.ic.2013.03.003}{10.1016/j.ic.2013.03.003}.
+
+\bibitem{chandra1981}
+A.~K.~Chandra, D.~C.~Kozen, and L.~J.~Stockmeyer,
+\emph{Alternation},
+Journal of the ACM \textbf{28} (1981), no.~1, 114--133.
+DOI: \href{https://doi.org/10.1145/322234.322243}{10.1145/322234.322243}.
+
+\bibitem{chen2026}
+L.~Chen, Y.~T.~Kalai, and Z.~Xi,
+\emph{How to avoid debate: scalable AI safety via doubly-efficient interactive proofs},
+in \emph{Proceedings of the International Conference on Machine Learning (ICML~2026)}, 2026 (\texttt{arXiv:2607.03561v1}).
+DOI: \href{https://doi.org/10.48550/arXiv.2607.03561}{10.48550/arXiv.2607.03561}.
+
+\bibitem{condorcet1785}
+M.~J.~A.~N.~de~Caritat, Marquis de Condorcet,
+\emph{Essai sur l'application de l'analyse \`a la probabilit\'e des d\'ecisions rendues \`a la pluralit\'e des voix},
+Imprimerie Royale, Paris, 1785.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science, Vol.~12699, Springer, Cham, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{fan1951}
+K.~Fan,
+\emph{Maximum properties and inequalities for the eigenvalues of completely continuous operators},
+Proceedings of the National Academy of Sciences of the United States of America \textbf{37} (1951), no.~11, 760--766.
+DOI: \href{https://doi.org/10.1073/pnas.37.11.760}{10.1073/pnas.37.11.760}.
+
+\bibitem{feige1997}
+U.~Feige and J.~Kilian,
+\emph{Making games short},
+in \emph{Proceedings of the 29th Annual ACM Symposium on Theory of Computing (STOC~1997)}, ACM, New York, 1997, pp.~506--516.
+
+\bibitem{glazer2001}
+J.~Glazer and A.~Rubinstein,
+\emph{Debates and decisions: on a rationale of argumentation rules},
+Games and Economic Behavior \textbf{36} (2001), no.~2, 158--173.
+DOI: \href{https://doi.org/10.1006/game.2000.0824}{10.1006/game.2000.0824}.
+
+\bibitem{glazer2004}
+J.~Glazer and A.~Rubinstein,
+\emph{On optimal rules of persuasion},
+Econometrica \textbf{72} (2004), no.~6, 1715--1736.
+DOI: \href{https://doi.org/10.1111/j.1468-0262.2004.00551.x}{10.1111/j.1468-0262.2004.00551.x}.
+
+\bibitem{glazer2006}
+J.~Glazer and A.~Rubinstein,
+\emph{A study in the pragmatics of persuasion: a game theoretical approach},
+Theoretical Economics \textbf{1} (2006), no.~4, 395--410.
+URL: \url{https://econtheory.org/ojs/index.php/te/article/view/20060395}.
+
+\bibitem{goldwasser1989}
+S.~Goldwasser, S.~Micali, and C.~Rackoff,
+\emph{The knowledge complexity of interactive proof systems},
+SIAM Journal on Computing \textbf{18} (1989), no.~1, 186--208.
+DOI: \href{https://doi.org/10.1137/0218012}{10.1137/0218012}.
+
+\bibitem{guan2026}
+Z.~Guan, Y.~T.~Kalai, R.~Rothblum, and Z.~Xi,
+\emph{Efficient scalable oversight via rewinding},
+preprint, \texttt{arXiv:2610.40535v3}, October 2026.
+DOI: \href{https://doi.org/10.48550/arXiv.2610.40535}{10.48550/arXiv.2610.40535}.
+
+\bibitem{hall1935}
+P.~Hall,
+\emph{On representatives of subsets},
+Journal of the London Mathematical Society \textbf{s1-10} (1935), no.~1, 26--30.
+DOI: \href{https://doi.org/10.1112/jlms/s1-10.37.26}{10.1112/jlms/s1-10.37.26}.
+
+\bibitem{hamming1950}
+R.~W.~Hamming,
+\emph{Error detecting and error correcting codes},
+The Bell System Technical Journal \textbf{29} (1950), no.~2, 147--160.
+DOI: \href{https://doi.org/10.1002/j.1538-7305.1950.tb00463.x}{10.1002/j.1538-7305.1950.tb00463.x}.
+
+\bibitem{hammond2025}
+L.~Hammond and S.~Adam-Day,
+\emph{Neural interactive proofs},
+in \emph{International Conference on Learning Representations (ICLR~2025)}, 2025 (\texttt{arXiv:2412.08897v2}).
+DOI: \href{https://doi.org/10.48550/arXiv.2412.08897}{10.48550/arXiv.2412.08897}.
+
+\bibitem{hopcroft1973}
+J.~E.~Hopcroft and R.~M.~Karp,
+\emph{An $n^{5/2}$ algorithm for maximum matchings in bipartite graphs},
+SIAM Journal on Computing \textbf{2} (1973), no.~4, 225--231.
+DOI: \href{https://doi.org/10.1137/0202019}{10.1137/0202019}.
+
+\bibitem{huang2019}
+H.~Huang,
+\emph{Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture},
+Annals of Mathematics \textbf{190} (2019), no.~3, 949--955.
+DOI: \href{https://doi.org/10.4007/annals.2019.190.3.6}{10.4007/annals.2019.190.3.6}.
+
+\bibitem{irving2018}
+G.~Irving, P.~Christiano, and D.~Amodei,
+\emph{AI safety via debate},
+preprint, \texttt{arXiv:1805.00899v2}, May 2018.
+DOI: \href{https://doi.org/10.48550/arXiv.1805.00899}{10.48550/arXiv.1805.00899}.
+
+\bibitem{kamenica2011}
+E.~Kamenica and M.~Gentzkow,
+\emph{Bayesian persuasion},
+American Economic Review \textbf{101} (2011), no.~6, 2590--2615.
+DOI: \href{https://doi.org/10.1257/aer.101.6.2590}{10.1257/aer.101.6.2590}.
+
+\bibitem{karp1972}
+R.~M.~Karp,
+\emph{Reducibility among combinatorial problems},
+in \emph{Complexity of Computer Computations}, R.~E.~Miller and J.~W.~Thatcher (eds.), Plenum Press, New York, 1972, pp.~85--103.
+DOI: \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{10.1007/978-1-4684-2001-2\_9}.
+
+\bibitem{kirchner2024}
+J.~H.~Kirchner, Y.~Chen, H.~Edwards, J.~Leike, N.~McAleese, and Y.~Burda,
+\emph{Prover--verifier games improve legibility of LLM outputs},
+preprint, \texttt{arXiv:2407.13692v2}, July 2024.
+DOI: \href{https://doi.org/10.48550/arXiv.2407.13692}{10.48550/arXiv.2407.13692}.
+
+\bibitem{konig1931}
+D.~K\"onig,
+\emph{Gr\'afok \'es m\'atrixok},
+Matematikai \'es Fizikai Lapok \textbf{38} (1931), 116--119.
+
+\bibitem{li2026}
+J.~Li, Z.~Xun, L.~Chen, and J.~Brown-Cohen,
+\emph{How to have a sensitive debate: an instance-optimal protocol for AI debate},
+preprint, \texttt{arXiv:2610.02557v1}, October 2026.
+DOI: \href{https://doi.org/10.48550/arXiv.2610.02557}{10.48550/arXiv.2610.02557}.
+
+\bibitem{mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP~2020)}, ACM, New York, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
+
+\bibitem{neyman1933}
+J.~Neyman and E.~S.~Pearson,
+\emph{On the problem of the most efficient tests of statistical hypotheses},
+Philosophical Transactions of the Royal Society of London, Series~A \textbf{231} (1933), 289--337.
+DOI: \href{https://doi.org/10.1098/rsta.1933.0009}{10.1098/rsta.1933.0009}.
+
+\bibitem{nisan1991}
+N.~Nisan,
+\emph{CREW PRAMs and decision trees},
+SIAM Journal on Computing \textbf{20} (1991), no.~6, 999--1007.
+DOI: \href{https://doi.org/10.1137/0220062}{10.1137/0220062}.
+
+\bibitem{ogryczak2003}
+W.~Ogryczak and A.~Tamir,
+\emph{Minimizing the sum of the $k$ largest functions in linear time},
+Information Processing Letters \textbf{85} (2003), no.~3, 117--122.
+DOI: \href{https://doi.org/10.1016/S0020-0190(02)00370-8}{10.1016/S0020-0190(02)00370-8}.
+
+\bibitem{shamir1992}
+A.~Shamir,
+\emph{IP $=$ PSPACE},
+Journal of the ACM \textbf{39} (1992), no.~4, 869--877.
+DOI: \href{https://doi.org/10.1145/146585.146609}{10.1145/146585.146609}.
+
+\bibitem{sharma2024}
+M.~Sharma, M.~Tong, T.~Korbak, D.~Duvenaud, A.~Askell, S.~R.~Bowman, N.~Cheng, E.~Durmus, Z.~Hatfield-Dodds, S.~R.~Johnston, S.~Kravec, T.~Maxwell, S.~McCandlish, K.~Ndousse, O.~Rausch, N.~Schiefer, D.~Yan, M.~Zhang, and E.~Perez,
+\emph{Towards understanding sycophancy in language models},
+in \emph{International Conference on Learning Representations (ICLR~2024)}, 2024 (\texttt{arXiv:2310.13548v4}).
+DOI: \href{https://doi.org/10.48550/arXiv.2310.13548}{10.48550/arXiv.2310.13548}.
+
+\bibitem{tal2013}
+A.~Tal,
+\emph{Properties and applications of Boolean function composition},
+in \emph{Proceedings of the 4th Conference on Innovations in Theoretical Computer Science (ITCS~2013)}, ACM, New York, 2013, pp.~441--454.
+DOI: \href{https://doi.org/10.1145/2422436.2422485}{10.1145/2422436.2422485}.
+
+\bibitem{vonneumann1928}
+J.~von~Neumann,
+\emph{Zur Theorie der Gesellschaftsspiele},
+Mathematische Annalen \textbf{100} (1928), no.~1, 295--320.
+DOI: \href{https://doi.org/10.1007/BF01448847}{10.1007/BF01448847}.
+
+\end{thebibliography}
+
+\end{document}
