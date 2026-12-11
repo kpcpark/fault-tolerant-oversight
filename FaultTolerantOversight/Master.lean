@@ -1,13 +1,15 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.KyFanLP
-import FaultTolerantOversight.MinimaxCore
-import FaultTolerantOversight.HubSeparation
-import FaultTolerantOversight.SycophancyPhase
-import FaultTolerantOversight.SycophancyK2
-import FaultTolerantOversight.CondorcetBreadth
-import FaultTolerantOversight.FTDQC
-import FaultTolerantOversight.GraphComplexity
-import FaultTolerantOversight.NonVacuity
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.KyFanLP
+public import FaultTolerantOversight.MinimaxCore
+public import FaultTolerantOversight.HubSeparation
+public import FaultTolerantOversight.SycophancyPhase
+public import FaultTolerantOversight.SycophancyK2
+public import FaultTolerantOversight.CondorcetBreadth
+public import FaultTolerantOversight.FTDQC
+public import FaultTolerantOversight.GraphComplexity
+public import FaultTolerantOversight.NonVacuity
 
 /-!
 # Fault-Tolerant Scalable Oversight (`FT-OVERSIGHT`)
@@ -46,6 +48,8 @@ zero custom `axiom`, and zero `native_decide`:
    four headline theorems.
 7. `faultTolerantOversightMasterSpec : FaultTolerantOversightMasterSpec` — Master conjunction of all six specifications.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

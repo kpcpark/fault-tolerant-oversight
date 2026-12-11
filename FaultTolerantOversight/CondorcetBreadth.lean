@@ -1,6 +1,8 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.MinimaxCore
-import Mathlib.Data.Nat.Choose.Vandermonde
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.MinimaxCore
+public import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Tactic
 
 /-!
@@ -17,6 +19,8 @@ Establishes `MainTheorem3Spec (3a)`:
    protocols of query depth `≤ q`, attained by 1-round Pure Breadth + `EOM`, together with
    strict breadth dominance for odd `3 ≤ q ≤ 2k + 1` and parity-plateau breaking for `γ ∈ (0, 1)`.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

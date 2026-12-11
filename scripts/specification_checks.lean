@@ -1,4 +1,6 @@
-import FaultTolerantOversight
+module
+
+public import FaultTolerantOversight
 
 /-!
 # Standalone Specification Sanity & Edge-Case Checks (`scripts/specification_checks.lean`)
@@ -14,6 +16,8 @@ verifying:
    `VoSA = 7/4`, `VoD = 7/3`; `k = 2, d = 5` three subregimes; `Maj_7` 35-bit bound).
 4. Direct specification-lock reproductions for all six headline specs plus the master conjunction.
 -/
+
+public section
 
 namespace FaultTolerantOversight.SpecChecks
 

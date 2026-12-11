@@ -1,6 +1,8 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.KyFanLP
-import FaultTolerantOversight.MinimaxCore
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.KyFanLP
+public import FaultTolerantOversight.MinimaxCore
 import Mathlib.Tactic
 
 /-!
@@ -17,6 +19,8 @@ Establishes `MainTheorem1Spec (1c)`:
    and Value of Debate `(2m + 1)/3` at `γ = 0`.
 4. Adaptive multi-query PVG lower bound `Δ_q^{PVG}(f_m, 1^{2m+1}; 1, 0) ≤ min(1, q / m)`.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

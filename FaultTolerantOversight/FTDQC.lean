@@ -1,5 +1,7 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.MinimaxCore
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.MinimaxCore
 import Mathlib.Tactic
 
 /-!
@@ -16,6 +18,8 @@ Establishes `MainTheorem3Spec (3b)`:
 3. Matching universal adaptive deterministic oracle-query lower bound `q ≥ 2k + 1` for every
    nonempty promise pair (`D0.Nonempty ∧ D1.Nonempty`) via on-the-fly budget coupling.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

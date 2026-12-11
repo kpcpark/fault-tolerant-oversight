@@ -1,6 +1,8 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.MinimaxCore
-import Mathlib.Data.Nat.Choose.Vandermonde
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.MinimaxCore
+public import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Tactic
 
 /-!
@@ -18,6 +20,8 @@ Establishes `MainTheorem2Spec (2a)` and `(2b)`:
 4. Universal `q = 1` Braess floor `lExt`, strict interior exceedance, worst-case escalation
    `γ_worst ∈ (1/2, 1)`, majority honesty threshold, and exact `k = 1` Bang-Bang saddle point.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

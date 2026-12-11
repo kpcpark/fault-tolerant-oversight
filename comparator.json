@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FaultTolerantOversight.fbs_k0_recovery",
+    "FaultTolerantOversight.fbs_weak_duality",
+    "FaultTolerantOversight.fbs_strong_duality",
+    "FaultTolerantOversight.lifted_fbs_lp_equiv",
+    "FaultTolerantOversight.eom_dominance_reductions",
+    "FaultTolerantOversight.eom_sym_reduction_both",
+    "FaultTolerantOversight.eom_region1_zero",
+    "FaultTolerantOversight.eom_region2_braess",
+    "FaultTolerantOversight.eom_region3_snapback",
+    "FaultTolerantOversight.eom_q1_braess_floor_and_gammaW",
+    "FaultTolerantOversight.eom_k1_exact_saddle",
+    "FaultTolerantOversight.main_thm_2c_sycophancy_k2",
+    "FaultTolerantOversight.allocation_zero_error_kyFan_and_breadth",
+    "FaultTolerantOversight.errBreadth_parity_plateau",
+    "FaultTolerantOversight.errBreadth_condorcet_step"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

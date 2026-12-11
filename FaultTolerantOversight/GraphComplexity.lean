@@ -1,6 +1,8 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.MinimaxCore
-import Mathlib.Combinatorics.Hall.Finite
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.MinimaxCore
+public import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Tactic
 
 /-!
@@ -17,6 +19,8 @@ Establishes `FoundationSpec` Part 2 and `MainTheorem4Spec (4b)`:
 3. Bipartite König duality `τ(G) = ν(G)` via double-Hall (`Finset.all_card_le_biUnion_card_iff_existsInjective'`)
    and exact bipartite Debate minimax formula `max(γ, 1 - (1 - γ) * 2k / ν(G))`.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

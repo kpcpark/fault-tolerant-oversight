@@ -1,5 +1,7 @@
-import Lean
-import FaultTolerantOversight
+module
+
+public import Lean
+public import FaultTolerantOversight
 
 /-!
 Fail-closed `.olean` isolation, dual-tier axiom/computability, compiler-override, and
@@ -58,6 +60,8 @@ example : FaultTolerantOversight.NonVacuitySpec :=
   FaultTolerantOversight.nonVacuitySpec
 
 end StatementLocks
+
+meta section
 
 namespace AuditHelpers
 

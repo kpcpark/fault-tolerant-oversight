@@ -1,13 +1,15 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.KyFanLP
-import FaultTolerantOversight.MinimaxCore
-import FaultTolerantOversight.HubSeparation
-import FaultTolerantOversight.SycophancyPhase
-import FaultTolerantOversight.SycophancyK2
-import FaultTolerantOversight.CondorcetBreadth
-import FaultTolerantOversight.FTDQC
-import FaultTolerantOversight.GraphComplexity
-import Mathlib.Tactic
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.KyFanLP
+public import FaultTolerantOversight.MinimaxCore
+public import FaultTolerantOversight.HubSeparation
+public import FaultTolerantOversight.SycophancyPhase
+public import FaultTolerantOversight.SycophancyK2
+public import FaultTolerantOversight.CondorcetBreadth
+public import FaultTolerantOversight.FTDQC
+public import FaultTolerantOversight.GraphComplexity
+public import Mathlib.Tactic
 
 /-!
 # Fault-Tolerant Scalable Oversight (`FT-OVERSIGHT`)
@@ -25,6 +27,8 @@ Discharges `NonVacuitySpec` (`NV1`–`NV5`) with explicit kernel-verified witnes
 5. `NV5`: Explicit 5-block cyclic vertex-cover family on `Fin 5` at `k = 1, γ = 1/2` with exact
    matching primal and dual objectives `2 / 5`.
 -/
+
+public section
 
 namespace FaultTolerantOversight
 
@@ -61,9 +65,9 @@ theorem nv2_k2_and_eom_witnesses :
 
 /-! ### 2. `NV3`: Hypergeometric Condorcet & 3-Robust 24-Gate `Maj_7` Circuit (`FT-DQC`) -/
 
-private def b2n (b : Bool) : ℕ := if b then 1 else 0
+def b2n (b : Bool) : ℕ := if b then 1 else 0
 
-private def hamWeight7 (x : BitVecN 7) : ℕ := ∑ i : Fin 7, b2n (x i)
+def hamWeight7 (x : BitVecN 7) : ℕ := ∑ i : Fin 7, b2n (x i)
 
 private def maj7IsOr (g : Fin 24) : Bool :=
   match g.val with

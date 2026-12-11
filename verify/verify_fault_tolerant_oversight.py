@@ -32,16 +32,16 @@ EXPECTED_MATHLIB_REV: str = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 EXPECTED_TOOLCHAIN: str = "leanprover/lean4:v4.36.0"
 EXPECTED_PACKAGE_NAME: str = "fault_tolerant_oversight"
 EXPECTED_BARREL_REL: str = "FaultTolerantOversight.lean"
-EXPECTED_BARREL_LINES: int = 22
-EXPECTED_BARREL_BYTES: int = 981
+EXPECTED_BARREL_LINES: int = 24
+EXPECTED_BARREL_BYTES: int = 1066
 EXPECTED_BARREL_SHA256: str = (
-    "a8070a7fbc4d8ceb0ddc929da0541d39367761bc32b96e7d77c88c2468684681"
+    "467f9927245f7d6fa96f923e6fb96d94b89515b9c5f47f56c337b1f102c8e66c"
 )
 EXPECTED_STATEMENT_SHA256: str = (
-    "b9d9d44be3ab6685c599e7e857d823e9411c0b15ece8f49c205212056bc5f3f8"
+    "d62f30c192761d27a42d1c17f69459ca18a2819019eb948147b39615675dd23f"
 )
 EXPECTED_MASTER_SHA256: str = (
-    "a7012f2a4fb1a46272057e5ae2f5fac33b0a3bb26b9b69683dfe9dc2bd3bd329"
+    "3a6a8d100f08060f71a011d97334f5ad23940ee6c168bf8ba74d34c5d110a593"
 )
 
 MASTER_THEOREMS: tuple[str, ...] = (
@@ -107,52 +107,52 @@ class ModuleSpec:
 
 MODULE_MANIFEST: tuple[ModuleSpec, ...] = (
     ModuleSpec(
-        "Statement.lean", 645, 44_717, 0, 0, 196, 27, 286,
+        "Statement.lean", 649, 44_821, 0, 0, 196, 27, 286,
         EXPECTED_STATEMENT_SHA256, 10, (),
     ),
     ModuleSpec(
-        "KyFanLP.lean", 1_421, 84_029, 25, 26, 27, 71, 103,
-        "5307c75526fea5235c8c573fc7c8b10dd623415227a4f2a7acc53c3db8af46c3", 4,
+        "KyFanLP.lean", 1_425, 84_091, 25, 26, 27, 71, 103,
+        "c6abeb91e068136af3b638d8929bb3eef719df4e83db1147d573410622555da0", 4,
         ("FaultTolerantOversight.Statement",),
     ),
     ModuleSpec(
-        "MinimaxCore.lean", 901, 52_011, 20, 20, 26, 33, 61,
-        "e7b6da1bd83358f2de4f9c058490c41f6d1b12d5f961cb0a258aaf4711a14585", 3,
+        "MinimaxCore.lean", 905, 52_073, 20, 20, 26, 33, 61,
+        "d57f72dc3c1bda4cdb7309effb3b130f62c96585c54358eba9670ea942f4c4de", 3,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.KyFanLP"),
     ),
     ModuleSpec(
-        "HubSeparation.lean", 1_063, 58_053, 27, 27, 32, 63, 97,
-        "e70717c1806d0bf87e40b3951a284a79868a7e48c56b91e4d8edefb8ad61688a", 1,
+        "HubSeparation.lean", 1_067, 58_108, 27, 27, 32, 63, 97,
+        "bd0e82a4f7d321fd4c32521d3998d2325b2d961843d9331c02c9a2d579e4e3bd", 1,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.KyFanLP", "FaultTolerantOversight.MinimaxCore"),
     ),
     ModuleSpec(
-        "SycophancyPhase.lean", 1_995, 118_876, 42, 42, 46, 155, 210,
-        "7f064c141b2df448f5535fcf553cd150fbfc1a4c1a91d013c131f7189f360ffa", 2,
+        "SycophancyPhase.lean", 1_999, 118_931, 42, 42, 46, 155, 210,
+        "704242bc5453c52d17b8302355aff9e8c4c535827c608c7fff7171281167a1ca", 2,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.MinimaxCore"),
     ),
     ModuleSpec(
-        "SycophancyK2.lean", 525, 29_740, 9, 9, 10, 22, 33,
-        "6d1e7876261200c9c565babeae88f9931ef19ff2aac27bdf82ce8fb4c44389e6", 1,
+        "SycophancyK2.lean", 529, 29_788, 9, 9, 10, 22, 33,
+        "21ae60980f38e702713910a0b5020167c73512b5aeb37e8cbad7ea0cb9cda35a", 1,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.SycophancyPhase"),
     ),
     ModuleSpec(
-        "CondorcetBreadth.lean", 1_988, 116_091, 42, 42, 50, 274, 333,
-        "ad6fa849e86208b26438755c6a5d037567ddce312b4efac887ef726b96391358", 2,
+        "CondorcetBreadth.lean", 1_992, 116_146, 42, 42, 50, 274, 333,
+        "7474f3a0c008d274965f399cc206a3cdb20bf88d72d015ec0a142b42f7fa33c0", 2,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.MinimaxCore"),
     ),
     ModuleSpec(
-        "FTDQC.lean", 1_205, 67_771, 37, 48, 86, 195, 300,
-        "a97cdbf6bb536fa132dd229807b9ccdab987c6939251b5b2fcb1529a03a074b4", 1,
+        "FTDQC.lean", 1_209, 67_819, 37, 48, 86, 195, 300,
+        "730136a9056339c39a0fa75189bc3d54410d917dbb51562e83df7786d8038bec", 1,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.MinimaxCore"),
     ),
     ModuleSpec(
-        "GraphComplexity.lean", 607, 31_950, 17, 17, 18, 22, 41,
-        "d05c4737098bd110b95cee67264323c1f858fcfbc0547889fd5bd57804075f1d", 2,
+        "GraphComplexity.lean", 611, 32_005, 17, 17, 18, 22, 41,
+        "82d588abc0ca080b5d060a9bf87d0ed86575c11e650618fb72daba63024767ee", 2,
         ("FaultTolerantOversight.Statement", "FaultTolerantOversight.MinimaxCore"),
     ),
     ModuleSpec(
-        "NonVacuity.lean", 453, 24_433, 13, 13, 24, 73, 100,
-        "9267c87bb953a8c554e9240441c5459f0b63a383245bc560c9b070d74fd82338", 1,
+        "NonVacuity.lean", 457, 24_511, 13, 13, 24, 73, 100,
+        "e7a7c6dc959fa69f53f399b1cad937e4a4fc0e5b7dcbf7117138175e61cf82ad", 1,
         (
             "FaultTolerantOversight.Statement",
             "FaultTolerantOversight.KyFanLP",
@@ -166,7 +166,7 @@ MODULE_MANIFEST: tuple[ModuleSpec, ...] = (
         ),
     ),
     ModuleSpec(
-        "Master.lean", 126, 6_926, 7, 7, 7, 0, 7,
+        "Master.lean", 130, 7_030, 7, 7, 7, 0, 7,
         EXPECTED_MASTER_SHA256, 0,
         (
             "FaultTolerantOversight.Statement",
@@ -1099,7 +1099,7 @@ def audit_lean_sources_static(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         code = _strip_lean_comments_and_strings(text)
         sha16_map[spec.module] = sha[:16]
         src_thms = len(re.findall(r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\b", code, re.M))
-        imps = [ln.strip().split()[1] for ln in code.splitlines() if ln.strip().startswith("import ")]
+        imps = [ln.strip().split()[-1] for ln in code.splitlines() if re.match(r"^(?:public\s+)?import\s+\S+", ln.strip())]
         loc_imps = tuple(x for x in imps if x.startswith("FaultTolerantOversight."))
         math_imps = [x for x in imps if x.startswith("Mathlib.")]
         bad_kw = [kw for kw in FORBIDDEN_LEAN_KEYWORDS if re.search(rf"\b{kw}\b", code)]
@@ -1147,7 +1147,7 @@ def audit_lean_sources_static(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     b_lines = b_raw.decode("utf-8").splitlines()
     b_sha = hashlib.sha256(b_raw).hexdigest()
     b_code = _strip_lean_comments_and_strings(b_raw.decode("utf-8"))
-    b_imps = [ln.strip().split()[1] for ln in b_code.splitlines() if ln.strip().startswith("import ")]
+    b_imps = [ln.strip().split()[-1] for ln in b_code.splitlines() if re.match(r"^(?:public\s+)?import\s+\S+", ln.strip())]
     if (
         len(b_lines) != EXPECTED_BARREL_LINES
         or len(b_raw) != EXPECTED_BARREL_BYTES

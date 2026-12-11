@@ -1,7 +1,9 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.KyFanLP
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Nat.Choose.Sum
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.KyFanLP
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic
 
 /-!
@@ -18,6 +20,8 @@ Establishes:
 3. Universal uniform-query PVG floor `(d_z - 2k) / n` and exact feasibility dichotomy
    `Δ_1^{PVG,*} > 0 ↔ Δ_1^{Deb,*} > 0 ↔ d_z ≥ 2k + 1` (`MainTheorem1Spec (1a-ii)`).
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

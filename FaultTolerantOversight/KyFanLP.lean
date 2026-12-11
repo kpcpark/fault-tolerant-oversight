@@ -1,7 +1,9 @@
-import FaultTolerantOversight.Statement
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import FaultTolerantOversight.Statement
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Tactic
 
 /-!
@@ -16,6 +18,8 @@ Establishes:
    exact `O(Mn)` lifted LP equivalence (`MainTheorem4Spec (4a-ii)`), and the exact reduction from
    arbitrary 1-query randomized `OracleTree` verifiers to `(p, r)` (`MainTheorem1Spec (1b-ii)`).
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

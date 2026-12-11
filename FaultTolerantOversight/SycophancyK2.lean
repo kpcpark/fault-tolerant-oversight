@@ -1,5 +1,7 @@
-import FaultTolerantOversight.Statement
-import FaultTolerantOversight.SycophancyPhase
+module
+
+public import FaultTolerantOversight.Statement
+public import FaultTolerantOversight.SycophancyPhase
 import Mathlib.Tactic
 
 /-!
@@ -17,6 +19,8 @@ Establishes `MainTheorem2Spec (2c)`:
    - Subregime C (`d/(d + 1) ≤ γ < 1`): High-Escalation Bang-Bang Re-Entry (`p_1^* = 0`).
    with `lExt d 2 γ < k2LossStar d γ` strictly throughout `(0, 1)`.
 -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 

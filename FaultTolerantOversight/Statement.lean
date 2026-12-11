@@ -1,13 +1,15 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.W.Basic
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.W.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Fault-Tolerant Scalable Oversight (`FT-OVERSIGHT`)
@@ -17,6 +19,8 @@ Mathlib-only, proof-free specification proved verbatim in `FaultTolerantOversigh
 - **A2:** Jonah Brown-Cohen, Geoffrey Irving, Simon C. Marshall, Ilan Newman, Georgios Piliouras, Mario Szegedy, *Debate is efficient with your time* (`arXiv:2602.08630v1`, `sha256: cb017e60793bf973`).
 - **A3:** Jiawei Li, Zhiyang Xun, Lijie Chen, Jonah Brown-Cohen, *How to Have a Sensitive Debate: An Instance-Optimal Protocol for AI Debate* (`arXiv:2610.02557v1`, `sha256: 3a4fcbe5972acd94`).
 - **Two Information Regimes:** Judge-Unaware unknown-`S` (`MainTheorem1Spec`, `MainTheorem3Spec`, `MainTheorem4Spec`) vs Judge-Aware prover-known `S` (`MainTheorem2Spec`, `EOM` with `q_eff = min q |D|` and symmetric tie `1/2`). -/
+
+@[expose] public section
 
 namespace FaultTolerantOversight
 
