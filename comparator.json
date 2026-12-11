@@ -2,7 +2,6 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "FaultTolerantOversight.fbs_k0_recovery",
     "FaultTolerantOversight.fbs_weak_duality",
     "FaultTolerantOversight.fbs_strong_duality",
     "FaultTolerantOversight.lifted_fbs_lp_equiv",

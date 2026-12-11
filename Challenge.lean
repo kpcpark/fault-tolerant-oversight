@@ -11,32 +11,34 @@ public import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Palomar Challenge: Fault-Tolerant Scalable Oversight (`FT-OVERSIGHT`)
 
-Self-contained, Mathlib-only specification of the 15 core analytical, game-theoretic, and
-combinatorial theorems of *Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds,
+Self-contained, Mathlib-only specification of the 14 original core analytical, game-theoretic,
+and combinatorial theorems of *Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds,
 Sycophancy Phase Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games*
-(Yoon-Jong Lee, 2026; archival release `doi:10.5281/zenodo.25069275`), conservatively extending
+(Yoon-Jong Lee, 2026; archival release `doi:10.5281/zenodo.25069275`), extending
 Brown-Cohen–Irving–Piliouras (ICML 2024, `arXiv:2311.14125v1`), Brown-Cohen et al.
 (`arXiv:2602.08630v1`), and Li–Xun–Chen–Brown-Cohen (`arXiv:2610.02557v1`) with persistent
 blind spots `|S| ≤ k` and per-query gold-oracle escalation `γ ∈ [0, 1]`:
 
-1. **Generalized `fbs_k` Farkas Duality, `O(Mn)` Lifted LP & `k = 0` Anchor Recovery:**
-   `fbs_k0_recovery` (exact `k = 0` recovery of `1 / fbs_z(f)`), `fbs_weak_duality`,
-   `fbs_strong_duality`, and `lifted_fbs_lp_equiv`.
-2. **Judge-Aware Sycophancy Phase Diagram (`EOM`, `q_eff = min q |D|`) & Exact `k = 2` Nash:**
-   `eom_dominance_reductions`, `eom_sym_reduction_both`, `eom_region1_zero` (Region I `γ = 0`),
-   `eom_region2_braess` (Region II universal Braess paradox for `1 ≤ q ≤ 2k, γ ∈ (0, 1)`),
-   `eom_region3_snapback` (Region III discontinuous snap-back at `q ≥ 2k + 1`),
-   `eom_q1_braess_floor_and_gammaW`, `eom_k1_exact_saddle`, and `main_thm_2c_sycophancy_k2`
-   (universal `k ≥ 2` Anti-Bang-Bang reversal & exact `k = 2, d ≥ 5` 3-subregime rational Nash).
+1. **Generalized `fbs_k` Farkas Duality & `O(|B_fam| · n)` Lifted LP:**
+   `fbs_weak_duality`, `fbs_strong_duality`, and `lifted_fbs_lp_equiv` over arbitrary nonempty
+   block families `B_fam : Finset (Finset (Fin n))`, `n > 0`, `k : ℕ`, and `γ ∈ [0, 1]`.
+2. **Judge-Aware Sycophancy (`EOM`, `q_eff = min q |D|`) — Three EOM Regimes & Exact `k = 2` Nash:**
+   `eom_dominance_reductions`, `eom_sym_reduction_both`, three EOM regimes — `eom_region1_zero`
+   (`γ = 0, q ≥ 1`), `eom_region2_braess` (`1 ≤ q ≤ 2k, γ ∈ (0, 1)`), and `eom_region3_snapback`
+   (`q ≥ 2k + 1, γ ∈ (0, 1)`, lower-bounding every `j ≥ 1` bluff against `t = 0`) — plus
+   `eom_q1_braess_floor_and_gammaW`, `eom_k1_exact_saddle`, and `main_thm_2c_sycophancy_k2`.
+   Full escalation (`γ = 1`) is not formalized as a separate EOM theorem.
 3. **Finite-Population Hypergeometric Condorcet Laws:**
    `allocation_zero_error_kyFan_and_breadth`, `errBreadth_parity_plateau`, and
    `errBreadth_condorcet_step`.
 
-Scope note: This `Challenge.lean` isolates these 15 core theorems in under 300 lines for direct
-human audit; the full repository (`FaultTolerantOversight/Statement.lean` + `Master.lean`) also
-proves adaptive `OracleTree`/`DebateProtocol` minimax and Hub separations (`MainTheorem1Spec`),
-adaptive breadth optimality and 2-round `FT-DQC` (`MainTheorem3Spec`), monotone 2-CNF graph
-vertex-cover / König equivalences (`MainTheorem4Spec`), and witnesses `NV1–NV5`.
+Scope note: This `Challenge.lean` isolates 14 purely original theorems in under 300 lines for
+direct human audit. The full repository (`FaultTolerantOversight/Statement.lean` + `Master.lean`)
+additionally proves the `k = 0` calibration baseline `fbs_k0_recovery` (finite-game primal-dual
+equality on arbitrary nonempty `B_fam`, identifying with `1 / fbs_z(f)` for nonempty families of
+nonempty sensitive blocks), adaptive `OracleTree`/`DebateProtocol` minimax and Hub separations,
+adaptive breadth optimality, 2-round `FT-DQC`, monotone 2-CNF vertex-cover / König equivalences,
+and witnesses `NV1–NV5`.
 -/
 
 @[expose] public section
@@ -138,7 +140,7 @@ noncomputable def eomSymMatrix (d k q : ℕ) (γ : ℝ) (j t : ℕ) : ℝ :=
   ∑ r ∈ Finset.range (min j t + 1),
     ((Nat.choose t r * Nat.choose (k - t) (j - r) : ℕ) : ℝ) / (Nat.choose k j : ℝ) * eomCellLoss (d - t) (t - r) (j - r) q γ
 
-/-- Closed-form universal `q = 1` Braess floor `L_ext(d, k, γ) = γ(1 - γ)k / (γ d + (1 - γ)(d + k))`. -/
+/-- Closed-form universal `q = 1` extremal floor `L_ext(d, k, γ) = γ(1 - γ)k / (γ d + (1 - γ)(d + k))`. -/
 noncomputable def lExt (d k : ℕ) (γ : ℝ) : ℝ := γ * (1 - γ) * (k : ℝ) / (γ * (d : ℝ) + (1 - γ) * ((d : ℝ) + (k : ℝ)))
 
 /-- Exact 3-subregime piecewise-rational Nash value `L*_{k=2}(d, γ)` for `k = 2, d ≥ 5, γ ∈ (0, 1)`. -/
@@ -155,27 +157,16 @@ noncomputable def errBreadth (d k q : ℕ) : ℝ :=
       (if q < 2 * x then (1 : ℝ) else if 2 * x = q then (1 / 2 : ℝ) else 0)) /
   (Nat.choose d q : ℝ)
 
-/-! ### 3. Compared Headline Theorems -/
+/-! ### 3. Compared Original Headline Theorems (14 Declarations) -/
 
-/-- Exact `k = 0` canonical-anchor baseline recovering fractional block sensitivity duality `1 / fbs_z(f)` (`arXiv:2610.02557v1` Def. 3.3–3.4). -/
-theorem fbs_k0_recovery {n : ℕ} (hn : 0 < n) (B_fam : Finset (Finset (Fin n)))
-    (hB : B_fam.Nonempty) (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
-    ∃ (p : Fin n → ℝ) (μ : Finset (Fin n) → ℝ),
-      IsProbDist p ∧ IsFinsetProbDist B_fam μ ∧
-      (∀ p' : Fin n → ℝ, IsProbDist p' → B_fam.inf' hB (fun B => ∑ i ∈ B, p' i) ≤ B_fam.inf' hB (fun B => ∑ i ∈ B, p i)) ∧
-      (∀ μ' : Finset (Fin n) → ℝ, IsFinsetProbDist B_fam μ' →
-        B_fam.inf' hB (fun B => ∑ i ∈ B, p i) ≤ (Finset.univ : Finset (Fin n)).sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i => ∑ B ∈ B_fam.filter (fun B => i ∈ B), μ' B)) ∧
-      B_fam.inf' hB (fun B => ∑ i ∈ B, p i) = (Finset.univ : Finset (Fin n)).sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i => ∑ B ∈ B_fam.filter (fun B => i ∈ B), μ B) ∧
-      fbsPrimalObj B_fam hB 0 γ p p = B_fam.inf' hB (fun B => ∑ i ∈ B, p i) := by sorry
-
-/-- Weak Farkas duality for generalized 1-query PVG `fbs_k`: every feasible primal is bounded above by every feasible dual. -/
+/-- Weak Farkas duality for generalized 1-query PVG `fbs_k`: over arbitrary nonempty `B_fam`, every feasible primal is bounded above by every feasible dual. -/
 theorem fbs_weak_duality {n k : ℕ} (hn : 0 < n) (B_fam : Finset (Finset (Fin n)))
     (hB : B_fam.Nonempty) (γ : ℝ) (_hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
     (p r : Fin n → ℝ) (hp : FBSPrimalFeasible p r)
     (μ : Finset (Fin n) → ℝ) (α : Fin n → ℝ) (β : Finset (Fin n) → Fin n → ℝ) (hd : FBSDualFeasible B_fam k μ α β) :
     fbsPrimalObj B_fam hB k γ p r ≤ fbsDualObj hn B_fam γ μ α β := by sorry
 
-/-- Strong Farkas duality for `fbs_k`: exact primal-dual minimax attainment for all `n > 0, k, γ ∈ [0, 1]` and nonempty `B_fam`. -/
+/-- Strong Farkas duality for `fbs_k`: exact primal-dual minimax attainment for all `n > 0`, `k : ℕ`, `γ ∈ [0, 1]`, and arbitrary nonempty `B_fam`. -/
 theorem fbs_strong_duality {n k : ℕ} (hn : 0 < n) (B_fam : Finset (Finset (Fin n)))
     (hB : B_fam.Nonempty) (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
     ∃ (pStar rStar : Fin n → ℝ) (μStar : Finset (Fin n) → ℝ) (αStar : Fin n → ℝ) (βStar : Finset (Fin n) → Fin n → ℝ),
@@ -183,7 +174,7 @@ theorem fbs_strong_duality {n k : ℕ} (hn : 0 < n) (B_fam : Finset (Finset (Fin
       fbsPrimalObj B_fam hB k γ pStar rStar = fbsDualObj hn B_fam γ μStar αStar βStar ∧
       (∀ p r : Fin n → ℝ, FBSPrimalFeasible p r → fbsPrimalObj B_fam hB k γ p r ≤ fbsPrimalObj B_fam hB k γ pStar rStar) := by sorry
 
-/-- Exact `O(|B_fam| · n)` lifted LP equivalence: `liftedFBSLPObj` attains the exact `fbsPrimalObj` optimum. -/
+/-- Exact `O(|B_fam| · n)` lifted LP equivalence: `liftedFBSLPObj` attains the exact `fbsPrimalObj` optimum over arbitrary nonempty `B_fam`. -/
 theorem lifted_fbs_lp_equiv {n k : ℕ} (B_fam : Finset (Finset (Fin n))) (hB : B_fam.Nonempty)
     (γ : ℝ) (hn : 0 < n) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
     ∃ (pStar rStar : Fin n → ℝ) (tStar τStar : ℝ) (sStar : Fin n → ℝ)
@@ -211,24 +202,24 @@ theorem eom_sym_reduction_both {n d k q j t : ℕ} (S B : Finset (Fin n)) (γ : 
     (∀ (A1 U : Finset (Fin n)), A1 ⊆ S → A1.card = j → U ⊆ Finset.univ \ S → U.card = d - t →
       (∑ T ∈ S.powersetCard t, eomLoss S A1 (T ∪ U) q γ) / (Nat.choose k t : ℝ) = eomSymMatrix d k q γ j t) := by sorry
 
-/-- Region I (`γ = 0, q ≥ 1`): full sycophancy `j = k` attains exact `0` loss against every `t ≤ k`. -/
+/-- Regime I (`γ = 0, q ≥ 1`): full sycophancy `j = k` attains exact `0` loss against every `t ≤ k`. -/
 theorem eom_region1_zero {d k q t : ℕ} (hd : 2 * k + 1 ≤ d) (hq : 1 ≤ q) (ht : t ≤ k) :
     eomSymMatrix d k q 0 k t = 0 := by sorry
 
-/-- Region II (`1 ≤ q ≤ 2k, γ ∈ (0, 1)`): universal Braess accuracy–honesty paradox enforcing strictly positive equilibrium loss. -/
+/-- Regime II (`1 ≤ q ≤ 2k, γ ∈ (0, 1)`): universal Braess paradox enforcing strictly positive loss against the uniform `(1/2, 1/2)` mixture of columns `t = 0` and `t = k`. -/
 theorem eom_region2_braess {d k q : ℕ} {γ : ℝ} (hk : 1 ≤ k) (hd : 2 * k + 1 ≤ d) (hq1 : 1 ≤ q) (hq2k : q ≤ 2 * k) (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ p : Fin (k + 1) → ℝ, IsProbDist p →
       ε ≤ (1 / 2 : ℝ) * (∑ j : Fin (k + 1), p j * eomSymMatrix d k q γ j.val 0) +
           (1 / 2 : ℝ) * (∑ j : Fin (k + 1), p j * eomSymMatrix d k q γ j.val k) := by sorry
 
-/-- Region III (`q ≥ 2k + 1, γ ∈ (0, 1)`): discontinuous `EOM` snap-back where pure honesty `j = 0` achieves `0` loss and every `j ≥ 1` incurs strictly positive loss. -/
+/-- Regime III (`q ≥ 2k + 1, γ ∈ (0, 1)`): pure honesty `j = 0` achieves `0` loss against every `t ≤ k`, while every bluff `j ≥ 1` incurs strictly positive loss against column `t = 0` (`≥ (q_eff/(d+j)) γ (1-γ)^(q_eff-1) > 0`, lower-bounding worst-case loss over `t`). -/
 theorem eom_region3_snapback {d k q : ℕ} {γ : ℝ} (_hk : 1 ≤ k) (hd : 2 * k + 1 ≤ d) (hq : 2 * k + 1 ≤ q) (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     (∀ t : Fin (k + 1), eomSymMatrix d k q γ 0 t.val = 0) ∧
     (∀ j : Fin (k + 1), 1 ≤ j.val →
       let qEff := min q (d + j.val)
       ((qEff : ℝ) / ((d + j.val : ℕ) : ℝ)) * γ * (1 - γ) ^ (qEff - 1) ≤ eomSymMatrix d k q γ j.val 0 ∧ 0 < eomSymMatrix d k q γ j.val 0) := by sorry
 
-/-- Universal `q = 1` Braess floor `lExt d k γ > 0`, strict interior dominance, and worst-case escalation `γ_W ∈ (1/2, 1)`. -/
+/-- Universal `q = 1` extremal floor `lExt d k γ > 0`: against the `(1 - qCov, qCov)` mixture of columns `0` and `k`, every `j` incurs loss `≥ lExt` and every interior `1 ≤ j < k` strictly exceeds `lExt`; `γ_W ∈ (1/2, 1)` maximizes `lExt d k γ` (matching the `q = 1` equilibrium maximizer at `k = 1`). -/
 theorem eom_q1_braess_floor_and_gammaW {d k : ℕ} {γ : ℝ} (hk : 1 ≤ k) (hd : 2 * k + 1 ≤ d) (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     let qCov := γ * (d : ℝ) / (γ * (d : ℝ) + (1 - γ) * ((d : ℝ) + (k : ℝ)))
     0 < lExt d k γ ∧
@@ -244,7 +235,7 @@ theorem eom_k1_exact_saddle {d : ℕ} {γ : ℝ} (hd : 3 ≤ d) (hγ0 : 0 < γ) 
     (∀ t : Fin 2, pH * eomSymMatrix d 1 1 γ 0 t.val + (1 - pH) * eomSymMatrix d 1 1 γ 1 t.val = lExt d 1 γ) ∧
     (∀ j : Fin 2, (1 - pH) * eomSymMatrix d 1 1 γ j.val 0 + pH * eomSymMatrix d 1 1 γ j.val 1 = lExt d 1 γ) := by sorry
 
-/-- Universal `k ≥ 2` Anti-Bang-Bang reversal factor and exact `k = 2, d ≥ 5, γ ∈ (0, 1)` 3-subregime rational Nash equilibrium with mandatory honesty extinction (`γ ≤ 1/d`) and interior extinction (`γ > d/(d+1)`). -/
+/-- For all `k ≥ 2` and interior `1 ≤ t < k`, the specific `{0, k}` mixture with honesty probability `pH = γd / (γd + (1 - γ)(d + k))` incurs exact loss `lExt d k γ · (1 + 2t(k-t)/(k(d+k-2t))) > lExt d k γ`; for `k = 2, d ≥ 5, γ ∈ (0, 1)`, exact 3-subregime rational Nash equilibrium `k2LossStar d γ > lExt d 2 γ` with mandatory `p' 0 = 0` (`γ ≤ 1/d`) and `p' 1 = 0` (`γ > d/(d+1)`). -/
 theorem main_thm_2c_sycophancy_k2 :
     (∀ (d k t : ℕ) (γ : ℝ), 2 ≤ k → 2 * k + 1 ≤ d → 1 ≤ t → t < k → 0 < γ → γ < 1 →
       let pH := γ * (d : ℝ) / (γ * (d : ℝ) + (1 - γ) * ((d : ℝ) + (k : ℝ)))
