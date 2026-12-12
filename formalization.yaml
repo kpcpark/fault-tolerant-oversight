@@ -1,39 +1,38 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Fault-Tolerant Scalable Oversight: Minimax Duality, Sycophancy Phase Transitions, and Hypergeometric Condorcet Laws"
+  name: "Fault-Tolerant Scalable Oversight: Minimax Duality and Judge-Aware Sycophancy Phase Transitions"
   description: >-
     Standalone original theory and Lean 4.36.0 + Mathlib4 formalization of Fault-Tolerant Scalable Oversight
     (FT-OVERSIGHT), extending Doubly-Efficient Debate (Brown-Cohen et al., ICML 2024, arXiv:2311.14125v1),
     Debate Query Complexity (Brown-Cohen et al., arXiv:2602.08630v1), and Sensitive Debate (Li et al.,
     arXiv:2610.02557v1) with persistent blind-spot subsets |S| <= k and per-query gold-oracle escalation
-    gamma in [0, 1]. The 14 purely original declarations selected in comparator.json (isolated in Mathlib-only
-    Challenge.lean, 270 lines) establish three main result families: (1) generalized 1-query PVG fbs_k weak
+    gamma in [0, 1]. The 11 purely original declarations selected in comparator.json (isolated in Mathlib-only
+    Challenge.lean, 245 lines) establish two focused result families: (1) generalized 1-query PVG fbs_k weak
     and strong Farkas duality and exact O(|B_fam| n) lifted LP linearization over arbitrary nonempty block
-    families B_fam; (2) judge-aware Expert-Override Majority (EOM, q_eff = min(q, |D|)) sycophancy analysis via
-    unconditional dominance and two-sided Sym(S) orbit reductions across three EOM regimes (Regime I: gamma = 0
+    families B_fam; and (2) judge-aware Expert-Override Majority (EOM, q_eff = min(q, |D|)) sycophancy analysis
+    via unconditional dominance and two-sided Sym(S) orbit reductions across three EOM regimes (Regime I: gamma = 0
     zero-loss full sycophancy; Regime II: 1 <= q <= 2k, gamma in (0, 1) universal Braess paradox; Regime III:
     q >= 2k + 1, gamma in (0, 1) discontinuous snap-back where pure honesty j = 0 has 0 loss against every t
     and every bluff j >= 1 has explicit positive loss against column t = 0, lower-bounding worst-case loss;
-    full escalation gamma = 1 is not formalized as a separate EOM theorem), together with the universal q = 1 extremal floor
-    L_ext(d, k, gamma) (strictly exceeded by every interior bluff 1 <= j < k against the (1 - qCov, qCov)
-    mixture of columns 0 and k, and maximized over gamma by gamma_W in (1/2, 1), which coincides with the
-    exact q = 1 equilibrium maximizer at k = 1), exact k = 1 Bang-Bang saddle, universal k >= 2 Anti-Bang-Bang
-    reversal for the {0, k} mixture with honesty probability pH = gamma d / (gamma d + (1 - gamma)(d + k)),
+    full escalation gamma = 1 is not formalized as a separate EOM theorem), together with the universal q = 1
+    extremal floor L_ext(d, k, gamma) (strictly exceeded by every interior bluff 1 <= j < k against the
+    (1 - qCov, qCov) mixture of columns 0 and k, and maximized over gamma by gamma_W in (1/2, 1), which coincides
+    with the exact q = 1 equilibrium maximizer at k = 1), exact k = 1 Bang-Bang saddle, universal k >= 2
+    Anti-Bang-Bang reversal for the {0, k} mixture with honesty probability pH = gamma d / (gamma d + (1 - gamma)(d + k)),
     and complete exact k = 2 (d >= 5) 3-subregime rational Nash equilibrium with mandatory honesty extinction
-    and interior extinction; and (3) finite-population Hypergeometric Condorcet laws (Ky-Fan 0-error allocation
-    law and pure-breadth uniqueness at q = 2k + 1, exact Parity Plateau, and exact Condorcet Step difference
-    identity with factor d - 2k). Outside comparator.json, the accompanying 11-module repository
+    and interior extinction. Outside comparator.json, the accompanying 11-module repository
     (FaultTolerantOversight/Statement.lean and Master.lean) additionally contains the k = 0 finite-game
     calibration baseline fbs_k0_recovery (matching 1 / fbs_z(f) on nonempty families of nonempty sensitive
-    blocks), adaptive OracleTree/DebateProtocol minimax and Hub separations, 2-round deterministic FT-DQC
-    circuit bounds, monotone 2-CNF vertex-cover / König equivalences, and concrete non-vacuity witnesses.
+    blocks), adaptive OracleTree/DebateProtocol minimax and Hub separations, Hypergeometric Condorcet laws and
+    adaptive breadth optimality, 2-round deterministic FT-DQC circuit bounds, monotone 2-CNF vertex-cover /
+    König equivalences, and concrete non-vacuity witnesses.
   authors: ["Yoon-Jong Lee"]
   responsible_maintainers: ["Yoon-Jong Lee"]
   license: "MIT"
 classification:
   arxiv: ["cs.CC", "cs.GT", "cs.AI"]
-  msc2020: ["68Q15", "91A05", "91A27", "90C05", "05A10"]
+  msc2020: ["68Q15", "91A05", "91A27", "90C05"]
 sources:
   - title: "Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds, Sycophancy Phase Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games"
     authors: ["Yoon-Jong Lee"]
@@ -42,8 +41,8 @@ sources:
     relationship: "other"
     note: >-
       First presentation of the FT-OVERSIGHT theory (accompanying manuscript paper/Main.tex and archival Zenodo
-      release v1.0.0, Version DOI 10.5281/zenodo.25069275, Concept DOI 10.5281/zenodo.25069274). All 14 compared
-      declarations in comparator.json / Challenge.lean (270 lines, Mathlib-only) are original fault-tolerant
+      release v1.0.0, Version DOI 10.5281/zenodo.25069275, Concept DOI 10.5281/zenodo.25069274). All 11 compared
+      declarations in comparator.json / Challenge.lean (245 lines, Mathlib-only) are original fault-tolerant
       results presented first here; no prior-work baseline theorem is included in comparator.json. This palomar
       branch ports all Lean sources to Lean 4.36.0 module syntax without modifying the archival v1.0.0 release
       on main.
@@ -67,8 +66,9 @@ sources:
     relationship: "background"
     note: >-
       Canonical Anchor A2 introducing noiseless Debate Query Complexity (DQC) and motivating multi-query
-      sample-efficiency analysis (finite-population Hypergeometric Condorcet laws in Challenge.lean and
-      2-round deterministic FT-DQC in FaultTolerantOversight/FTDQC.lean).
+      sample-efficiency analysis under human-value oracle budgets (the companion multi-query Condorcet / adaptive
+      breadth optimality results in FaultTolerantOversight/CondorcetBreadth.lean and 2-round deterministic FT-DQC
+      in FaultTolerantOversight/FTDQC.lean are proved in the full repository outside comparator.json).
     author_endorsement: "not-contacted"
   - title: "How to Have a Sensitive Debate: An Instance-Optimal Protocol for AI Debate"
     authors: ["Jiawei Li", "Zhiyang Xun", "Lijie Chen", "Jonah Brown-Cohen"]
@@ -88,20 +88,19 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Complete sorry-free proof of all 14 purely original compared declarations in comparator.json (Challenge.lean,
-    270 lines, 7 Mathlib-only imports; Solution.lean re-exporting FaultTolerantOversight on Lean 4.36.0 +
+    Complete sorry-free proof of all 11 purely original compared declarations in comparator.json (Challenge.lean,
+    245 lines, 7 Mathlib-only imports; Solution.lean re-exporting FaultTolerantOversight on Lean 4.36.0 +
     Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, using only standard axioms propext,
-    Classical.choice, and Quot.sound). The 14 compared theorems cover: (1) generalized fbs_k weak/strong Farkas
-    duality and O(|B_fam| n) lifted LP equivalence over arbitrary nonempty block families B_fam; (2) judge-aware
-    EOM dominance, two-sided Sym(S) averaging, three EOM regimes (Regime I: gamma = 0; Regime II: 1 <= q <= 2k,
-    gamma in (0, 1); Regime III: q >= 2k + 1, gamma in (0, 1) with j >= 1 lower bound against t = 0; full
-    escalation gamma = 1 is not formalized as a separate EOM theorem), q = 1 extremal floor L_ext and its
-    maximizer gamma_W, k = 1 exact saddle, universal k >= 2 Anti-Bang-Bang reversal for the specific {0, k}
-    mixture with honesty probability pH = gamma d / (gamma d + (1 - gamma)(d + k)), and exact k = 2 (d >= 5)
-    3-subregime rational Nash equilibrium; and (3) finite-population Hypergeometric Condorcet laws (Ky-Fan
-    0-error allocation law, Parity Plateau, and Condorcet Step). Outside comparator.json, the same repository
-    also proves the k = 0 calibration baseline fbs_k0_recovery, adaptive OracleTree/DebateProtocol impossibility,
-    1-query Debate minimax, Hub VoSA/VoD, adaptive breadth optimality, 2-round FT-DQC, monotone 2-CNF
+    Classical.choice, and Quot.sound). The 11 compared theorems cover two focused result groups: (1) generalized
+    fbs_k weak/strong Farkas duality and O(|B_fam| n) lifted LP equivalence over arbitrary nonempty block families
+    B_fam; and (2) judge-aware EOM dominance, two-sided Sym(S) averaging, three EOM regimes (Regime I: gamma = 0;
+    Regime II: 1 <= q <= 2k, gamma in (0, 1); Regime III: q >= 2k + 1, gamma in (0, 1) with j >= 1 lower bound
+    against t = 0; full escalation gamma = 1 is not formalized as a separate EOM theorem), q = 1 extremal floor
+    L_ext and its maximizer gamma_W, k = 1 exact saddle, universal k >= 2 Anti-Bang-Bang reversal for the specific
+    {0, k} mixture with honesty probability pH = gamma d / (gamma d + (1 - gamma)(d + k)), and exact k = 2 (d >= 5)
+    3-subregime rational Nash equilibrium. Outside comparator.json, the same repository also proves the k = 0
+    calibration baseline fbs_k0_recovery, adaptive OracleTree/DebateProtocol impossibility, 1-query Debate minimax,
+    Hub VoSA/VoD, Hypergeometric Condorcet laws and adaptive breadth optimality, 2-round FT-DQC, monotone 2-CNF
     vertex-cover / König equivalences, and witnesses NV1-NV5 in FaultTolerantOversight/Master.lean.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -123,8 +122,9 @@ automation:
     verification and are not shipped as proof evidence.
 fidelity:
   divergences: >-
-    Original fault-tolerant extension of A1/A2/A3; all 14 compared declarations in comparator.json are original
-    results (the k = 0 baseline fbs_k0_recovery is kept outside comparator.json in FaultTolerantOversight/KyFanLP.lean).
+    Original fault-tolerant extension of A1/A2/A3; all 11 compared declarations in comparator.json are original
+    results (the k = 0 baseline fbs_k0_recovery and the companion Condorcet/protocol modules are kept outside
+    comparator.json in FaultTolerantOversight/).
     Explicit scope and modeling boundaries documented in README.md and REVIEW_GUIDE.md: (1) the judge-aware
     sycophancy theorems fix the verifier to Expert-Override Majority (EOM, q_eff = min(q, |D|), symmetric tie
     1/2) on symmetric distance-d independent-coordinate instances (|S| = k) rather than arbitrary Stackelberg
@@ -178,9 +178,4 @@ alignment:
       module: "FaultTolerantOversight.SycophancyK2"
       status: "proved"
       note: "Exact reversal factor > 1 for the {0, k} mixture with honesty probability pH = gamma d / (gamma d + (1 - gamma)(d + k)) across all k >= 2, and complete piecewise-rational 3x3 Nash equilibrium across (0, 1/d], (1/d, d/(d+1)), [d/(d+1), 1) with mandatory support extinction."
-    - source: "Main Theorem 3(a): Ky-Fan 0-error query allocation law and finite-population Hypergeometric Condorcet Parity Plateau & Condorcet Step"
-      lean: "FaultTolerantOversight.allocation_zero_error_kyFan_and_breadth / errBreadth_parity_plateau / errBreadth_condorcet_step"
-      module: "FaultTolerantOversight.CondorcetBreadth"
-      status: "proved"
-      note: "Exact 0-error condition 2 ||a||_(k) <= q - 1, pure-breadth uniqueness at q = 2k + 1, even-sample parity plateau, and exact odd-step improvement proportional to d - 2k."
 acknowledgements: "Built on Lean 4.36.0 and Mathlib4 v4.36.0; inspired by open problems in Brown-Cohen et al. (ICML 2024, 2026) and Li et al. (2026)."

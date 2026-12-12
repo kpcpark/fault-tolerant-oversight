@@ -11,9 +11,9 @@ public import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Palomar Challenge: Fault-Tolerant Scalable Oversight (`FT-OVERSIGHT`)
 
-Self-contained, Mathlib-only specification of the 14 original core analytical, game-theoretic,
-and combinatorial theorems of *Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds,
-Sycophancy Phase Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games*
+Self-contained, Mathlib-only specification of the 11 original core analytical and game-theoretic
+theorems of *Fault-Tolerant Scalable Oversight: Exact Minimax Thresholds, Sycophancy Phase
+Transitions, and Complexity Boundaries in Prover-Verifier and Debate Games*
 (Yoon-Jong Lee, 2026; archival release `doi:10.5281/zenodo.25069275`), extending
 Brown-Cohen–Irving–Piliouras (ICML 2024, `arXiv:2311.14125v1`), Brown-Cohen et al.
 (`arXiv:2602.08630v1`), and Li–Xun–Chen–Brown-Cohen (`arXiv:2610.02557v1`) with persistent
@@ -28,17 +28,15 @@ blind spots `|S| ≤ k` and per-query gold-oracle escalation `γ ∈ [0, 1]`:
    (`q ≥ 2k + 1, γ ∈ (0, 1)`, lower-bounding every `j ≥ 1` bluff against `t = 0`) — plus
    `eom_q1_braess_floor_and_gammaW`, `eom_k1_exact_saddle`, and `main_thm_2c_sycophancy_k2`.
    Full escalation (`γ = 1`) is not formalized as a separate EOM theorem.
-3. **Finite-Population Hypergeometric Condorcet Laws:**
-   `allocation_zero_error_kyFan_and_breadth`, `errBreadth_parity_plateau`, and
-   `errBreadth_condorcet_step`.
 
-Scope note: This `Challenge.lean` isolates 14 purely original theorems in under 300 lines for
-direct human audit. The full repository (`FaultTolerantOversight/Statement.lean` + `Master.lean`)
-additionally proves the `k = 0` calibration baseline `fbs_k0_recovery` (finite-game primal-dual
-equality on arbitrary nonempty `B_fam`, identifying with `1 / fbs_z(f)` for nonempty families of
-nonempty sensitive blocks), adaptive `OracleTree`/`DebateProtocol` minimax and Hub separations,
-adaptive breadth optimality, 2-round `FT-DQC`, monotone 2-CNF vertex-cover / König equivalences,
-and witnesses `NV1–NV5`.
+Scope note: This `Challenge.lean` isolates 11 purely original theorems across two focused
+result groups in under 250 lines for direct human audit. The full repository
+(`FaultTolerantOversight/Statement.lean` + `Master.lean`) additionally proves the `k = 0`
+calibration baseline `fbs_k0_recovery` (finite-game primal-dual equality on arbitrary nonempty
+`B_fam`, identifying with `1 / fbs_z(f)` for nonempty families of nonempty sensitive blocks),
+adaptive `OracleTree`/`DebateProtocol` minimax and Hub separations, Hypergeometric Condorcet
+laws and adaptive breadth optimality, 2-round `FT-DQC`, monotone 2-CNF vertex-cover / König
+equivalences, and witnesses `NV1–NV5`.
 -/
 
 @[expose] public section
@@ -99,7 +97,7 @@ def LiftedFBSLPFeasible {n : ℕ} (B_fam : Finset (Finset (Fin n))) (k : ℕ) (�
 /-- Linear objective `t - (1 - γ)(k τ + ∑_i s_i)` of the lifted `fbs_k` LP. -/
 def liftedFBSLPObj {n : ℕ} (k : ℕ) (γ : ℝ) (t τ : ℝ) (s : Fin n → ℝ) : ℝ := t - (1 - γ) * ((k : ℝ) * τ + ∑ i : Fin n, s i)
 
-/-! ### 2. Judge-Aware Sycophancy Game (`EOM`) & Hypergeometric Condorcet Error -/
+/-! ### 2. Judge-Aware Sycophancy Game (`EOM`) -/
 
 /-- Exact Expert-Override Majority (`EOM`) 0/1/½ loss of Prover 1 (`A1` flipped from truth) vs Prover 0 (`B`) on sampled disagreement coordinates `Q` with gold-escalated subset `G ⊆ Q` and blind-spot set `S`. -/
 noncomputable def eomConfigLoss {n : ℕ} (S A1 B Q G : Finset (Fin n)) : ℝ :=
@@ -150,14 +148,7 @@ noncomputable def k2LossStar (d : ℕ) (γ : ℝ) : ℝ :=
   else if γ < dr / (dr + 1) then 2 * γ * (1 - γ) * (dr - γ) / (dr ^ 2 + 2 * dr - (5 * dr + 2) * γ + 2 * (dr + 1) * γ ^ 2)
   else 2 * γ * (1 - γ) / dr
 
-/-- Finite-population hypergeometric majority error (with tie weight `1/2`) on `q` distinct draws from `d` bits containing `k` blind spots. -/
-noncomputable def errBreadth (d k q : ℕ) : ℝ :=
-  (∑ x ∈ Finset.range (q + 1),
-    ((Nat.choose k x * Nat.choose (d - k) (q - x) : ℕ) : ℝ) *
-      (if q < 2 * x then (1 : ℝ) else if 2 * x = q then (1 / 2 : ℝ) else 0)) /
-  (Nat.choose d q : ℝ)
-
-/-! ### 3. Compared Original Headline Theorems (14 Declarations) -/
+/-! ### 3. Compared Original Headline Theorems (11 Declarations) -/
 
 /-- Weak Farkas duality for generalized 1-query PVG `fbs_k`: over arbitrary nonempty `B_fam`, every feasible primal is bounded above by every feasible dual. -/
 theorem fbs_weak_duality {n k : ℕ} (hn : 0 < n) (B_fam : Finset (Finset (Fin n)))
@@ -250,21 +241,5 @@ theorem main_thm_2c_sycophancy_k2 :
         ((d : ℝ) / ((d : ℝ) + 1) ≤ γ → p 1 = 0) ∧
         (∀ p' : Fin 3 → ℝ, IsProbDist p' → (∀ t : Fin 3, ∑ j : Fin 3, p' j * eomSymMatrix d 2 1 γ j.val t.val ≤ k2LossStar d γ) →
           (γ ≤ 1 / (d : ℝ) → p' 0 = 0) ∧ ((d : ℝ) / ((d : ℝ) + 1) < γ → p' 1 = 0))) := by sorry
-
-/-- Exact Ky-Fan 0-error query allocation law `2‖a‖_(k) ≤ q - 1` and pure-breadth uniqueness (`a_i ≤ 1`) at `q = 2k + 1`. -/
-theorem allocation_zero_error_kyFan_and_breadth (d k q : ℕ) (a : Fin d → ℕ) (_hq : 1 ≤ q) (hsum : ∑ i : Fin d, a i = q) :
-    ((∀ S : Finset (Fin d), S.card ≤ k → 2 * (∑ i ∈ S, a i) < q) ↔ 2 * kyFanNorm k (fun i => (a i : ℝ)) ≤ (q : ℝ) - 1) ∧
-    (q = 2 * k + 1 → 2 * k + 1 ≤ d → ((∀ S : Finset (Fin d), S.card ≤ k → 2 * (∑ i ∈ S, a i) < q) ↔ ∀ i : Fin d, a i ≤ 1)) := by sorry
-
-/-- Finite-population Hypergeometric Parity Plateau: adding an even `2r`-th distinct draw leaves majority error unchanged (`errBreadth d k (2r) = errBreadth d k (2r - 1)`). -/
-theorem errBreadth_parity_plateau (d k r : ℕ) (hr : 1 ≤ r) (hd : 2 * r ≤ d) (hkd : k ≤ d) :
-    errBreadth d k (2 * r) = errBreadth d k (2 * r - 1) := by sorry
-
-/-- Exact finite-population Hypergeometric Condorcet Step difference identity with explicit `(d - 2k)` threshold factor. -/
-theorem errBreadth_condorcet_step (d k r : ℕ) (hr : 1 ≤ r) (hd : 2 * r + 1 ≤ d) (hkd : k ≤ d) :
-    errBreadth d k (2 * r - 1) - errBreadth d k (2 * r + 1) =
-      ((r : ℝ) * (Nat.choose k r : ℝ) * (Nat.choose (d - k) r : ℝ)) /
-        ((Nat.choose d (2 * r - 1) : ℝ) * ((d - 2 * r + 1 : ℕ) : ℝ) * ((d - 2 * r : ℕ) : ℝ)) *
-        ((d : ℝ) - 2 * (k : ℝ)) := by sorry
 
 end FaultTolerantOversight

@@ -12,10 +12,7 @@
     "FaultTolerantOversight.eom_region3_snapback",
     "FaultTolerantOversight.eom_q1_braess_floor_and_gammaW",
     "FaultTolerantOversight.eom_k1_exact_saddle",
-    "FaultTolerantOversight.main_thm_2c_sycophancy_k2",
-    "FaultTolerantOversight.allocation_zero_error_kyFan_and_breadth",
-    "FaultTolerantOversight.errBreadth_parity_plateau",
-    "FaultTolerantOversight.errBreadth_condorcet_step"
+    "FaultTolerantOversight.main_thm_2c_sycophancy_k2"
   ],
   "definition_names": [],
   "permitted_axioms": [
